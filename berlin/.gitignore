@@ -1,0 +1,4 @@
+/install_final_demo.sh
+*.zip
+__pycache__/
+*.py[cod]
