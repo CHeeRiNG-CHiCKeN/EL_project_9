@@ -1,0 +1,418 @@
+[
+  {
+    "trial": "exp33_release13",
+    "seed": 730,
+    "obstacles": 1,
+    "completed_clean_laps": 7,
+    "best_lap_seconds": 13.55,
+    "termination": "conflict",
+    "collisions": {
+      "obstacle": 0,
+      "wall": 1,
+      "total": 1
+    },
+    "image_id": "sha256:db64d88cb8adb490cc152b0bddd8df9338b79fdf159752db159ec374070fc487",
+    "profile_sha256": "ca1ffc931d5bc87a11355b028980757c7d2a8976677cb4019ec3441debc8a224",
+    "training_observer": false
+  },
+  {
+    "trial": "exp33_release13",
+    "seed": 730,
+    "obstacles": 3,
+    "completed_clean_laps": 9,
+    "best_lap_seconds": 16.05,
+    "termination": "time_limit",
+    "collisions": {
+      "obstacle": 0,
+      "wall": 0,
+      "total": 0
+    },
+    "image_id": "sha256:db64d88cb8adb490cc152b0bddd8df9338b79fdf159752db159ec374070fc487",
+    "profile_sha256": "ca1ffc931d5bc87a11355b028980757c7d2a8976677cb4019ec3441debc8a224",
+    "training_observer": false
+  },
+  {
+    "trial": "exp33_release5",
+    "seed": 42,
+    "obstacles": 5,
+    "completed_clean_laps": 1,
+    "best_lap_seconds": 22.57,
+    "termination": "conflict",
+    "collisions": {
+      "obstacle": 1,
+      "wall": 0,
+      "total": 1
+    },
+    "image_id": "sha256:db64d88cb8adb490cc152b0bddd8df9338b79fdf159752db159ec374070fc487",
+    "profile_sha256": "ca1ffc931d5bc87a11355b028980757c7d2a8976677cb4019ec3441debc8a224",
+    "training_observer": false
+  },
+  {
+    "trial": "exp33_release5",
+    "seed": 730,
+    "obstacles": 5,
+    "completed_clean_laps": 8,
+    "best_lap_seconds": 16.046,
+    "termination": "time_limit",
+    "collisions": {
+      "obstacle": 0,
+      "wall": 0,
+      "total": 0
+    },
+    "image_id": "sha256:db64d88cb8adb490cc152b0bddd8df9338b79fdf159752db159ec374070fc487",
+    "profile_sha256": "ca1ffc931d5bc87a11355b028980757c7d2a8976677cb4019ec3441debc8a224",
+    "training_observer": false
+  },
+  {
+    "trial": "exp39_open",
+    "seed": 730,
+    "obstacles": 1,
+    "completed_clean_laps": 10,
+    "best_lap_seconds": 9.12,
+    "termination": "ten_laps",
+    "collisions": {
+      "obstacle": 0,
+      "wall": 0,
+      "total": 0
+    },
+    "image_id": "sha256:c4fdf1ce1a704368a6ab4fd235b8a5c6450ecaaaaafaa8f3feada103b6ef732f",
+    "profile_sha256": "3e0e87f66f93f0a25e0ba7f77375cbbea0e67a3c9bec475ab42a65cebca45757",
+    "training_observer": false
+  },
+  {
+    "trial": "exp39_open",
+    "seed": 730,
+    "obstacles": 3,
+    "completed_clean_laps": 2,
+    "best_lap_seconds": 11.119,
+    "termination": "conflict",
+    "collisions": {
+      "obstacle": 0,
+      "wall": 1,
+      "total": 1
+    },
+    "image_id": "sha256:c4fdf1ce1a704368a6ab4fd235b8a5c6450ecaaaaafaa8f3feada103b6ef732f",
+    "profile_sha256": "3e0e87f66f93f0a25e0ba7f77375cbbea0e67a3c9bec475ab42a65cebca45757",
+    "training_observer": false
+  },
+  {
+    "trial": "exp39_open",
+    "seed": 730,
+    "obstacles": 5,
+    "completed_clean_laps": 1,
+    "best_lap_seconds": 11.141,
+    "termination": "conflict",
+    "collisions": {
+      "obstacle": 1,
+      "wall": 0,
+      "total": 1
+    },
+    "image_id": "sha256:c4fdf1ce1a704368a6ab4fd235b8a5c6450ecaaaaafaa8f3feada103b6ef732f",
+    "profile_sha256": "3e0e87f66f93f0a25e0ba7f77375cbbea0e67a3c9bec475ab42a65cebca45757",
+    "training_observer": false
+  },
+  {
+    "trial": "exp39_open__rep",
+    "seed": 730,
+    "obstacles": 1,
+    "completed_clean_laps": 10,
+    "best_lap_seconds": 9.02,
+    "termination": "ten_laps",
+    "collisions": {
+      "obstacle": 0,
+      "wall": 0,
+      "total": 0
+    },
+    "image_id": "sha256:c4fdf1ce1a704368a6ab4fd235b8a5c6450ecaaaaafaa8f3feada103b6ef732f",
+    "profile_sha256": "3e0e87f66f93f0a25e0ba7f77375cbbea0e67a3c9bec475ab42a65cebca45757",
+    "training_observer": false
+  },
+  {
+    "trial": "exp39_open__rep",
+    "seed": 730,
+    "obstacles": 3,
+    "completed_clean_laps": 0,
+    "best_lap_seconds": null,
+    "termination": "conflict",
+    "collisions": {
+      "obstacle": 1,
+      "wall": 0,
+      "total": 1
+    },
+    "image_id": "sha256:c4fdf1ce1a704368a6ab4fd235b8a5c6450ecaaaaafaa8f3feada103b6ef732f",
+    "profile_sha256": "3e0e87f66f93f0a25e0ba7f77375cbbea0e67a3c9bec475ab42a65cebca45757",
+    "training_observer": false
+  },
+  {
+    "trial": "exp39_open__rep",
+    "seed": 730,
+    "obstacles": 5,
+    "completed_clean_laps": 6,
+    "best_lap_seconds": 11.151,
+    "termination": "standstill_conflict",
+    "collisions": {
+      "obstacle": 0,
+      "wall": 0,
+      "total": 0
+    },
+    "image_id": "sha256:c4fdf1ce1a704368a6ab4fd235b8a5c6450ecaaaaafaa8f3feada103b6ef732f",
+    "profile_sha256": "3e0e87f66f93f0a25e0ba7f77375cbbea0e67a3c9bec475ab42a65cebca45757",
+    "training_observer": false
+  },
+  {
+    "trial": "exp48_guard",
+    "seed": 730,
+    "obstacles": 3,
+    "completed_clean_laps": 2,
+    "best_lap_seconds": 10.746,
+    "termination": "conflict",
+    "collisions": {
+      "obstacle": 0,
+      "wall": 1,
+      "total": 1
+    },
+    "image_id": "sha256:3f26132023196f0fcdaed717b60043770b601f8abca6f06da677189849a25d28",
+    "profile_sha256": "ebf1447f2b8606ca2d9ca6573e550f3b2fa1c1141a79d230cce546d629bb7a82",
+    "training_observer": false
+  },
+  {
+    "trial": "exp48_guard",
+    "seed": 730,
+    "obstacles": 5,
+    "completed_clean_laps": 1,
+    "best_lap_seconds": 11.164,
+    "termination": "conflict",
+    "collisions": {
+      "obstacle": 1,
+      "wall": 0,
+      "total": 1
+    },
+    "image_id": "sha256:3f26132023196f0fcdaed717b60043770b601f8abca6f06da677189849a25d28",
+    "profile_sha256": "ebf1447f2b8606ca2d9ca6573e550f3b2fa1c1141a79d230cce546d629bb7a82",
+    "training_observer": false
+  },
+  {
+    "trial": "exp48_guard",
+    "seed": 730,
+    "obstacles": 1,
+    "completed_clean_laps": 10,
+    "best_lap_seconds": 8.64,
+    "termination": "ten_laps",
+    "collisions": {
+      "obstacle": 0,
+      "wall": 0,
+      "total": 0
+    },
+    "image_id": "sha256:3f26132023196f0fcdaed717b60043770b601f8abca6f06da677189849a25d28",
+    "profile_sha256": "ebf1447f2b8606ca2d9ca6573e550f3b2fa1c1141a79d230cce546d629bb7a82",
+    "training_observer": false
+  },
+  {
+    "trial": "exp48_guard",
+    "seed": 8675309,
+    "obstacles": 3,
+    "completed_clean_laps": 0,
+    "best_lap_seconds": null,
+    "termination": "conflict",
+    "collisions": {
+      "obstacle": 0,
+      "wall": 1,
+      "total": 1
+    },
+    "image_id": "sha256:3f26132023196f0fcdaed717b60043770b601f8abca6f06da677189849a25d28",
+    "profile_sha256": "ebf1447f2b8606ca2d9ca6573e550f3b2fa1c1141a79d230cce546d629bb7a82",
+    "training_observer": false
+  },
+  {
+    "trial": "exp48_guard",
+    "seed": 8675309,
+    "obstacles": 5,
+    "completed_clean_laps": 0,
+    "best_lap_seconds": null,
+    "termination": "conflict",
+    "collisions": {
+      "obstacle": 0,
+      "wall": 1,
+      "total": 1
+    },
+    "image_id": "sha256:3f26132023196f0fcdaed717b60043770b601f8abca6f06da677189849a25d28",
+    "profile_sha256": "ebf1447f2b8606ca2d9ca6573e550f3b2fa1c1141a79d230cce546d629bb7a82",
+    "training_observer": false
+  },
+  {
+    "trial": "exp48_guard",
+    "seed": 8675309,
+    "obstacles": 1,
+    "completed_clean_laps": 0,
+    "best_lap_seconds": null,
+    "termination": "conflict",
+    "collisions": {
+      "obstacle": 0,
+      "wall": 1,
+      "total": 1
+    },
+    "image_id": "sha256:3f26132023196f0fcdaed717b60043770b601f8abca6f06da677189849a25d28",
+    "profile_sha256": "ebf1447f2b8606ca2d9ca6573e550f3b2fa1c1141a79d230cce546d629bb7a82",
+    "training_observer": false
+  },
+  {
+    "trial": "exp48_guard__repeat",
+    "seed": 730,
+    "obstacles": 1,
+    "completed_clean_laps": 2,
+    "best_lap_seconds": 9.77,
+    "termination": "conflict",
+    "collisions": {
+      "obstacle": 0,
+      "wall": 1,
+      "total": 1
+    },
+    "image_id": "sha256:3f26132023196f0fcdaed717b60043770b601f8abca6f06da677189849a25d28",
+    "profile_sha256": "ebf1447f2b8606ca2d9ca6573e550f3b2fa1c1141a79d230cce546d629bb7a82",
+    "training_observer": false
+  },
+  {
+    "trial": "exp50_brake",
+    "seed": 730,
+    "obstacles": 3,
+    "completed_clean_laps": 9,
+    "best_lap_seconds": 10.53,
+    "termination": "standstill_conflict",
+    "collisions": {
+      "obstacle": 0,
+      "wall": 0,
+      "total": 0
+    },
+    "image_id": "sha256:322ea09f006737718442c0298ca7348c4dcf51e4596d2447e82d98b2a97e550d",
+    "profile_sha256": "ff4f281c236dbac3b1ef0b84f6d76a2ee00233d9740e35a46e8f49ba4b4c246f",
+    "training_observer": false
+  },
+  {
+    "trial": "exp50_brake",
+    "seed": 730,
+    "obstacles": 5,
+    "completed_clean_laps": 7,
+    "best_lap_seconds": 11.98,
+    "termination": "standstill_conflict",
+    "collisions": {
+      "obstacle": 0,
+      "wall": 0,
+      "total": 0
+    },
+    "image_id": "sha256:322ea09f006737718442c0298ca7348c4dcf51e4596d2447e82d98b2a97e550d",
+    "profile_sha256": "ff4f281c236dbac3b1ef0b84f6d76a2ee00233d9740e35a46e8f49ba4b4c246f",
+    "training_observer": false
+  },
+  {
+    "trial": "exp50_brake",
+    "seed": 730,
+    "obstacles": 1,
+    "completed_clean_laps": 10,
+    "best_lap_seconds": 8.99,
+    "termination": "ten_laps",
+    "collisions": {
+      "obstacle": 0,
+      "wall": 0,
+      "total": 0
+    },
+    "image_id": "sha256:322ea09f006737718442c0298ca7348c4dcf51e4596d2447e82d98b2a97e550d",
+    "profile_sha256": "ff4f281c236dbac3b1ef0b84f6d76a2ee00233d9740e35a46e8f49ba4b4c246f",
+    "training_observer": false
+  },
+  {
+    "trial": "exp50_brake",
+    "seed": 8675309,
+    "obstacles": 3,
+    "completed_clean_laps": 1,
+    "best_lap_seconds": 10.859,
+    "termination": "standstill_conflict",
+    "collisions": {
+      "obstacle": 0,
+      "wall": 0,
+      "total": 0
+    },
+    "image_id": "sha256:322ea09f006737718442c0298ca7348c4dcf51e4596d2447e82d98b2a97e550d",
+    "profile_sha256": "ff4f281c236dbac3b1ef0b84f6d76a2ee00233d9740e35a46e8f49ba4b4c246f",
+    "training_observer": false
+  },
+  {
+    "trial": "exp50_brake",
+    "seed": 8675309,
+    "obstacles": 5,
+    "completed_clean_laps": 2,
+    "best_lap_seconds": 12.205,
+    "termination": "standstill_conflict",
+    "collisions": {
+      "obstacle": 0,
+      "wall": 0,
+      "total": 0
+    },
+    "image_id": "sha256:322ea09f006737718442c0298ca7348c4dcf51e4596d2447e82d98b2a97e550d",
+    "profile_sha256": "ff4f281c236dbac3b1ef0b84f6d76a2ee00233d9740e35a46e8f49ba4b4c246f",
+    "training_observer": false
+  },
+  {
+    "trial": "exp50_brake",
+    "seed": 8675309,
+    "obstacles": 1,
+    "completed_clean_laps": 3,
+    "best_lap_seconds": 9.408,
+    "termination": "standstill_conflict",
+    "collisions": {
+      "obstacle": 0,
+      "wall": 0,
+      "total": 0
+    },
+    "image_id": "sha256:322ea09f006737718442c0298ca7348c4dcf51e4596d2447e82d98b2a97e550d",
+    "profile_sha256": "ff4f281c236dbac3b1ef0b84f6d76a2ee00233d9740e35a46e8f49ba4b4c246f",
+    "training_observer": false
+  },
+  {
+    "trial": "exp50_brake__validation",
+    "seed": 2026,
+    "obstacles": 1,
+    "completed_clean_laps": 2,
+    "best_lap_seconds": 10.217,
+    "termination": "standstill_conflict",
+    "collisions": {
+      "obstacle": 0,
+      "wall": 0,
+      "total": 0
+    },
+    "image_id": "sha256:322ea09f006737718442c0298ca7348c4dcf51e4596d2447e82d98b2a97e550d",
+    "profile_sha256": "ff4f281c236dbac3b1ef0b84f6d76a2ee00233d9740e35a46e8f49ba4b4c246f",
+    "training_observer": false
+  },
+  {
+    "trial": "exp50_brake__validation",
+    "seed": 2026,
+    "obstacles": 3,
+    "completed_clean_laps": 0,
+    "best_lap_seconds": null,
+    "termination": "standstill_conflict",
+    "collisions": {
+      "obstacle": 0,
+      "wall": 0,
+      "total": 0
+    },
+    "image_id": "sha256:322ea09f006737718442c0298ca7348c4dcf51e4596d2447e82d98b2a97e550d",
+    "profile_sha256": "ff4f281c236dbac3b1ef0b84f6d76a2ee00233d9740e35a46e8f49ba4b4c246f",
+    "training_observer": false
+  },
+  {
+    "trial": "exp50_brake__validation",
+    "seed": 2026,
+    "obstacles": 5,
+    "completed_clean_laps": 0,
+    "best_lap_seconds": null,
+    "termination": "standstill_conflict",
+    "collisions": {
+      "obstacle": 0,
+      "wall": 0,
+      "total": 0
+    },
+    "image_id": "sha256:322ea09f006737718442c0298ca7348c4dcf51e4596d2447e82d98b2a97e550d",
+    "profile_sha256": "ff4f281c236dbac3b1ef0b84f6d76a2ee00233d9740e35a46e8f49ba4b4c246f",
+    "training_observer": false
+  }
+]
