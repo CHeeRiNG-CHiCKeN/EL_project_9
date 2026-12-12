@@ -1,0 +1,9 @@
+<launch>
+    <!-- [team9] TLN always running, publishing to /drive_tln; drive_mux decides what reaches /drive.
+         PP (controller_manager_cpp) must be remapped /drive -> /drive_pp (install_mux.sh does it). -->
+    <node pkg="ofc" exec="tln_inference" name="tln_inference" output="screen">
+        <param name="drive_publish_enabled" value="true"/>
+        <param name="drive_topic" value="/drive_tln"/>
+    </node>
+    <node pkg="ofc" exec="drive_mux" name="drive_mux" output="screen"/>
+</launch>
