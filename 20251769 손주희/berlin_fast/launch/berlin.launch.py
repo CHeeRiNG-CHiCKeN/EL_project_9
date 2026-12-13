@@ -1,0 +1,60 @@
+from pathlib import Path
+
+from ament_index_python.packages import get_package_prefix, get_package_share_directory
+from launch import LaunchDescription
+from launch.actions import DeclareLaunchArgument, OpaqueFunction
+from launch.conditions import IfCondition
+from launch.substitutions import LaunchConfiguration
+from launch_ros.actions import Node
+import yaml
+
+
+def configure(context):
+    workspace = Path(get_package_prefix('stack_master')).parents[1]
+    name = LaunchConfiguration('map_name').perform(context)
+    directory = workspace / 'stack_master' / 'maps' / name
+    map_file = directory / f'{name}.yaml'
+    sim = Path(get_package_share_directory('stack_master')) / 'config' / 'SIM'
+    config = yaml.safe_load((sim / 'sim.yaml').read_text())['bridge']['ros__parameters']
+    vehicle = yaml.safe_load((sim / 'sim_params.yaml').read_text())
+    return [
+        Node(package='f1tenth_gym_ros', executable='gym_bridge', name='bridge',
+             parameters=[str(sim / 'sim.yaml'), {
+                 'map_path': str(map_file), 'sim_params': str(sim / 'sim_params.yaml'),
+                 'kb_teleop': False,
+             }], output='screen'),
+        Node(package='berlin_fast', executable='racer', output='screen',
+             parameters=[{
+                 'map_file': str(map_file),
+                 'route_file': str(directory / 'global_waypoints.json'),
+                 'initial_pose': [float(config[k]) for k in ('sx', 'sy', 'stheta')],
+                 'scan_topic': '/' + config['ego_scan_topic'].lstrip('/'),
+                 'drive_topic': '/' + config['ego_drive_topic'].lstrip('/'),
+                 'laser_offset': config['scan_distance_to_base_link'],
+                 'wheelbase': vehicle['lf'] + vehicle['lr'], 'rear_axle': vehicle['lr'],
+                 'controller': LaunchConfiguration('controller').perform(context),
+                 'open_speed': float(LaunchConfiguration('open_speed').perform(context)),
+                 'open_lateral_accel': float(LaunchConfiguration('open_lateral_accel').perform(context)),
+                 'open_brake': float(LaunchConfiguration('open_brake').perform(context)),
+                 'width': vehicle['width'], 'length': vehicle['length'],
+             }]),
+        Node(package='nav2_map_server', executable='map_server', name='map_server',
+             parameters=[{'yaml_filename': str(map_file)}]),
+        Node(package='nav2_lifecycle_manager', executable='lifecycle_manager',
+             parameters=[{'autostart': True, 'node_names': ['map_server']}]),
+        Node(package='rviz2', executable='rviz2',
+             arguments=['-d', str(Path(get_package_share_directory('berlin_fast')) / 'config' / 'berlin.rviz')],
+             condition=IfCondition(LaunchConfiguration('rviz'))),
+    ]
+
+
+def generate_launch_description():
+    return LaunchDescription([
+        DeclareLaunchArgument('map_name', default_value='berlin'),
+        DeclareLaunchArgument('rviz', default_value='false'),
+        DeclareLaunchArgument('controller', default_value='mppi'),
+        DeclareLaunchArgument('open_speed', default_value='9.8'),
+        DeclareLaunchArgument('open_lateral_accel', default_value='9.0'),
+        DeclareLaunchArgument('open_brake', default_value='7.0'),
+        OpaqueFunction(function=configure),
+    ])
