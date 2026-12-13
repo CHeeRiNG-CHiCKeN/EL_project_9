@@ -282,7 +282,9 @@ def lattice_indices(costs, value, transitions):
 
 
 class LatticePlanner:
-    def __init__(self, track_map, filename, width, length):
+    def __init__(self, track_map, filename, width, length, *, sprint=False):
+        self.sprint = sprint
+        self.exit_preview = 3.6 if sprint else 2.7
         self.map = track_map
         route = json.loads(Path(filename).read_text())['centerline_waypoints']['wpnts']
         points = np.array([(row['x_m'], row['y_m']) for row in route])
@@ -306,6 +308,7 @@ class LatticePlanner:
 
     def plan(self, pose, obstacles):
         self.exit_line = None
+        self.caution = False
         _, nearest = self.nearest.query(pose[:2])
         s = self.arc[nearest]
         tangent = self.route(s, 1)
@@ -330,6 +333,10 @@ class LatticePlanner:
             turn = np.arctan2(incoming[:, 0] * tangents[:, 1] - incoming[:, 1] * tangents[:, 0],
                               np.sum(incoming * tangents, axis=1))
             center = len(self.offsets) // 2
+            if self.sprint:
+                # Only slow the approach for an obstructed switchback.
+                self.caution = np.any((np.abs(turn) > 1.65) & (self.layers <= 4.5)
+                                      & (obstacle_clearance[:, center] < 0.70))
             blocked = obstacle_clearance[:, center] < self.radius + 0.08
             sharp = blocked & (np.abs(turn) > 1.15)
             # Only prefer the outside for a centered obstruction. An
@@ -349,7 +356,7 @@ class LatticePlanner:
                 row = np.flatnonzero(outer_blocked)[0]
                 start = max(0, row - 8)
                 target = np.sign(turn[row]) * 0.48
-                if self.layers[row] <= 2.7:
+                if self.layers[row] <= self.exit_preview:
                     self.exit_line = (centers[row] + target * normals[row],
                                       normals[row], np.sign(turn[row]))
                 costs[start:row + 1] += 5.0 * (self.offsets - target)**2
@@ -379,6 +386,33 @@ class LatticePlanner:
         return grid[rows, indices], clearance[rows, indices], yaw_error
 
 
+def sprint_speed(arc, heading, clearance, radius, curvature, yaw_error,
+                 speed_cap, lateral_cap, brake, caution=False):
+    """Backward braking envelope for the local path, in SI units."""
+    gaps = np.maximum(0., clearance - radius)
+    heading_smooth = gaussian_filter1d(heading, 1.25, mode='nearest')
+    bend = np.abs(np.gradient(heading_smooth, (arc[1:] + arc[:-1]) * 0.5))
+    lat = np.minimum(lateral_cap, 8.2 + 12. * gaps)
+    bend_limit = np.sqrt(lat / np.maximum(bend, 0.035))
+    corridor = 3.05 + 8.5 * gaps
+    limits = np.minimum(bend_limit, corridor)
+    predicted = np.sqrt(limits[1:]**2 + 2. * brake * arc[1:-1])
+    lateral = min(lateral_cap, 8.2 + 12. * gaps[:3].min())
+    desired = min(speed_cap, predicted.min(), np.sqrt(lateral / max(abs(curvature), 0.035)),
+                  np.sqrt(12.0 * max(0., arc[-1] - 0.55)))
+    tight = np.flatnonzero(gaps < 0.30)
+    if len(tight):
+        room = np.maximum(0., arc[1:][tight] - 0.70)
+        local = 2.7 + 6.2 * gaps[tight]
+        desired = min(desired, np.sqrt(local**2 + 11.0 * room).min())
+    if caution:
+        desired = min(desired, 3.65, 1.55 + 5.6 * gaps[:6].min(), np.sqrt(4.0 / max(abs(curvature), 0.04)))
+        lateral = min(lateral, 4.8)
+    if abs(yaw_error) > 0.40:
+        desired = min(desired, np.interp(abs(yaw_error), [.40,.6,.9], [4.,2.5,1.25]))
+    return desired, lateral
+
+
 class Racer(Node):
     def __init__(self):
         super().__init__('berlin_fast')
@@ -386,24 +420,29 @@ class Racer(Node):
             ('map_file', ''), ('route_file', ''), ('initial_pose', [0., 0., 0.]),
             ('scan_topic', '/scan'), ('drive_topic', '/drive'), ('laser_offset', 0.27),
             ('wheelbase', 0.33), ('rear_axle', 0.17145), ('width', 0.2032), ('length', 0.58),
-            ('controller', 'mppi'),
+            ('controller', 'mppi'), ('profile', 'stable'),
             ('open_speed', 9.8), ('open_lateral_accel', 9.0), ('open_brake', 7.0),
         ])
         param = lambda name: self.get_parameter(name).value
-        self.map = TrackMap(param('map_file'))
-        self.localization = ScanLocalization(self.map, param('initial_pose'))
-        self.planner = LatticePlanner(self.map, param('route_file'), param('width'), param('length'))
-        self.laser_offset = param('laser_offset')
-        self.wheelbase = param('wheelbase')
         controller = param('controller')
+        profile = param('profile')
+        if profile not in ('stable', 'sprint') or (profile == 'sprint' and controller != 'mppi'):
+            raise ValueError('Choose stable or sprint. Sprint requires MPPI.')
+        self.sprint = profile == 'sprint'
         if controller not in ('mppi', 'pure_pursuit'):
             raise ValueError(f'Unknown controller: {controller}')
+        self.map = TrackMap(param('map_file'))
+        self.localization = ScanLocalization(self.map, param('initial_pose'))
+        self.planner = LatticePlanner(self.map, param('route_file'), param('width'), param('length'),
+                                      sprint=self.sprint)
+        self.laser_offset = param('laser_offset')
+        self.wheelbase = param('wheelbase')
         self.mppi = (ResidualMPPI(self.map, self.wheelbase, param('rear_axle'),
-                                  param('width'), param('length'), self.laser_offset)
+                                  param('width'), param('length'), self.laser_offset, sprint=self.sprint)
                      if controller == 'mppi' else None)
         if self.mppi is not None:
             self.mppi.warmup()
-        self.get_logger().info(f'Controller: {controller}')
+        self.get_logger().info(f'Controller: {controller}, profile={profile}')
         self.open_speed = param('open_speed')
         self.open_lateral_accel = param('open_lateral_accel')
         self.open_brake = param('open_brake')
@@ -493,28 +532,34 @@ class Racer(Node):
         curvature = 2 * np.cross(direction(pose[2]), delta) / (delta @ delta)
         nominal = np.clip(np.arctan(self.wheelbase * curvature), -0.418, 0.418)
         heading = np.unwrap(np.arctan2(np.diff(path[:, 1]), np.diff(path[:, 0])))
-        turns = np.abs(heading[2:] - heading[:-2]) / np.maximum(arc[3:] - arc[1:-2], 0.25)
-        turn_limit = np.min(np.sqrt(4.4 / np.maximum(turns, 0.04) + 7.0 * arc[1:-2]))
         near_clearance = clearance[:max(3, int(speed / 0.6))].min()
-        desired = min(5.6, turn_limit, np.sqrt(3.8 / max(abs(curvature), 0.04)),
-                      1.48 + 5.6 * max(0., near_clearance - self.planner.radius),
-                      np.sqrt(5.0 * max(0., arc[-1] - 0.48)))
-        # Retain the shorter, slower avoidance envelope when clearance is tight.
-        # In open space, filter lattice quantization out of the curvature estimate
-        # and brake for the strongest upcoming turn before entering it.
-        open_track = len(path) >= 8 and near_clearance > 0.50 and abs(yaw_error) < 0.29
-        if open_track:
-            filtered_heading = gaussian_filter1d(heading, 1.40, mode='nearest')
-            signed_turn = np.gradient(filtered_heading, (arc[1:] + arc[:-1]) / 2.)
-            lateral_limit = np.sqrt(self.open_lateral_accel / np.maximum(abs(signed_turn), 0.035))
-            open_limit = np.minimum(lateral_limit[1:], 2.1 + 6.4 * np.maximum(
-                clearance[1:] - self.planner.radius, 0.))
-            predicted = np.sqrt(open_limit**2 + 2.0 * self.open_brake * arc[1:-1])
-            desired = min(self.open_speed, predicted.min(),
-                          np.sqrt(self.open_lateral_accel / max(abs(curvature), 0.04)),
-                          np.sqrt(6.8 * max(0., arc[-1] - 0.55)))
-        if abs(yaw_error) > 0.45:
-            desired = min(desired, 1.25)
+        if self.sprint:
+            desired, lateral = sprint_speed(
+                arc, heading, clearance, self.planner.radius, curvature, yaw_error,
+                self.open_speed, self.open_lateral_accel, self.open_brake, self.planner.caution)
+        else:
+            turns = np.abs(heading[2:] - heading[:-2]) / np.maximum(arc[3:] - arc[1:-2], 0.25)
+            turn_limit = np.min(np.sqrt(4.4 / np.maximum(turns, 0.04) + 7.0 * arc[1:-2]))
+            desired = min(5.6, turn_limit, np.sqrt(3.8 / max(abs(curvature), 0.04)),
+                          1.48 + 5.6 * max(0., near_clearance - self.planner.radius),
+                          np.sqrt(5.0 * max(0., arc[-1] - 0.48)))
+            # Retain the shorter, slower avoidance envelope when clearance is tight.
+            # In open space, filter lattice quantization out of the curvature estimate
+            # and brake for the strongest upcoming turn before entering it.
+            open_track = len(path) >= 8 and near_clearance > 0.50 and abs(yaw_error) < 0.29
+            if open_track:
+                filtered_heading = gaussian_filter1d(heading, 1.40, mode='nearest')
+                signed_turn = np.gradient(filtered_heading, (arc[1:] + arc[:-1]) / 2.)
+                lateral_limit = np.sqrt(self.open_lateral_accel / np.maximum(abs(signed_turn), 0.035))
+                open_limit = np.minimum(lateral_limit[1:], 2.1 + 6.4 * np.maximum(
+                    clearance[1:] - self.planner.radius, 0.))
+                predicted = np.sqrt(open_limit**2 + 2.0 * self.open_brake * arc[1:-1])
+                desired = min(self.open_speed, predicted.min(),
+                              np.sqrt(self.open_lateral_accel / max(abs(curvature), 0.04)),
+                              np.sqrt(6.8 * max(0., arc[-1] - 0.55)))
+            if abs(yaw_error) > 0.45:
+                desired = min(desired, 1.25)
+            lateral = self.open_lateral_accel if open_track else 4.8
         if self.mppi is not None and self.planner.exit_line is not None:
             # The smallest rear-axle turn reaches the exit tangent after
             # R * (1 - cos(delta_yaw)) metres along the exit normal.
@@ -522,7 +567,7 @@ class Racer(Node):
             alignment = direction(pose[2]) @ np.array([normal[1], -normal[0]])
             available = side * ((rear - point) @ normal)
             required = self.wheelbase / np.tan(0.418) * (1. - alignment)
-            if alignment < 0.85 and available <= required + 0.12:
+            if alignment < 0.85 and available <= required + (0.28 if self.sprint else 0.12):
                 nominal = 0.418 * side
                 desired = min(desired, 1.85)
         if stamp - self.start < 1.0:
@@ -531,7 +576,7 @@ class Racer(Node):
             start = monotonic()
             desired, steer = self.mppi.command(pose, speed, self.steer, nominal, desired,
                                                path, arc, obstacles, stamp,
-                                               self.open_lateral_accel if open_track else 4.8)
+                                               lateral)
             control_status = f' mppi_ms={(monotonic() - start) * 1000:.1f} margin={self.mppi.clearance:.2f}'
         else:
             steer = nominal

@@ -8,7 +8,7 @@ import numpy as np
 
 @njit(cache=True)
 def rollout_bicycle(pose, speed, steer, nominal, speed_limit, path, arc,
-                    residual, dt, wheelbase, rear_axle, lateral_limit):
+                    residual, dt, wheelbase, rear_axle, lateral_limit, stopping_factor):
     count, horizon, _ = residual.shape
     positions = np.empty((horizon, count, 2))
     directions = np.empty_like(positions)
@@ -46,7 +46,7 @@ def rollout_bicycle(pose, speed, steer, nominal, speed_limit, path, arc,
             target_angle = min(0.418, max(-0.418, prior + steer_residual))
             remaining = max(0., arc[-1] - reference - 0.4)
             lateral_speed = sqrt(lateral_limit * wheelbase / max(abs(tan(target_angle)), 0.012))
-            bound = min(speed_limit, sqrt(6.8 * remaining), lateral_speed)
+            bound = min(speed_limit, sqrt(stopping_factor * remaining), lateral_speed)
             target_speed = max(0., bound + speed_residual)
             if i == 0:
                 first_command[sample, 0] = target_speed
@@ -88,7 +88,8 @@ class ResidualMPPI:
     temperature = 0.75
     safety_margin = 0.05
 
-    def __init__(self, track_map, wheelbase, rear_axle, width, length, laser_offset):
+    def __init__(self, track_map, wheelbase, rear_axle, width, length, laser_offset, *, sprint=False):
+        self.stopping_factor = 12.0 if sprint else 6.8
         self.map = track_map
         self.wheelbase = wheelbase
         self.rear_axle = rear_axle
@@ -110,7 +111,7 @@ class ResidualMPPI:
         # consume controller samples or advance the warm start.
         arc = np.arange(4, dtype=float)
         rollout_bicycle(np.zeros(3), 0., 0., 0., 1., np.column_stack((arc, arc * 0.)),
-                        arc, self.sequence[None], self.dt, self.wheelbase, self.rear_axle, 4.8)
+                        arc, self.sequence[None], self.dt, self.wheelbase, self.rear_axle, 4.8, self.stopping_factor)
 
     def reset(self):
         self.sequence.fill(0.)
@@ -131,7 +132,7 @@ class ResidualMPPI:
     def evaluate(self, pose, speed, steer, nominal, limit, path, arc, obstacles, residual, lateral_limit):
         positions, directions, cost, command = rollout_bicycle(
             pose, speed, steer, nominal, limit, path, arc, residual,
-            self.dt, self.wheelbase, self.rear_axle, lateral_limit)
+            self.dt, self.wheelbase, self.rear_axle, lateral_limit, self.stopping_factor)
         margin = self.footprint_margin(positions, directions, obstacles)
         risk = np.maximum(0., 0.16 - margin)
         cost += 22. * np.sum(risk**2, axis=0) + 5. * np.max(risk, axis=0)

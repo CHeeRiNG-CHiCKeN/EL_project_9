@@ -24,3 +24,7 @@ python3 berlin_fast/tools/summarize.py "$run"
 ```
 
 평가 도구가 race manager와 시뮬레이터를 함께 실행한다. 첫 인수는 장애물 요청 수(1, 3, 5), 둘째는 시드다. 매 실행마다 새 폴더를 사용한다. 첫 정방향 결승선 통과부터 180초 미만에 10랩을 목표로 하며 첫 충돌에서 종료한다. 공식 배치기가 간격을 확보하지 못하면 요청보다 적게 배치할 수 있다. 별도 터미널 실행과 RViz는 [상세 안내](berlin_fast/README.md)를 참고한다.
+
+## 고속형 실행
+
+기본값은 안정형 `stable`이다. 고속형은 위 평가 명령에 `--profile sprint`를 추가하거나 별도 실행 시 `ros2 launch berlin_fast berlin.launch.py profile:=sprint`를 사용한다.

@@ -13,6 +13,13 @@ import yaml
 
 def configure(context):
     workspace = Path(get_package_prefix('stack_master')).parents[1]
+    profile = LaunchConfiguration('profile').perform(context)
+    defaults = (7.05, 14.2, 8.6) if profile == 'sprint' else (9.8, 9., 7.)
+
+    def setting(key, default):
+        raw = LaunchConfiguration(key).perform(context)
+        return float(raw) if raw else default
+
     name = LaunchConfiguration('map_name').perform(context)
     directory = workspace / 'stack_master' / 'maps' / name
     map_file = directory / f'{name}.yaml'
@@ -41,10 +48,11 @@ def configure(context):
                  'drive_topic': '/' + config['ego_drive_topic'].lstrip('/'),
                  'laser_offset': config['scan_distance_to_base_link'],
                  'wheelbase': vehicle['lf'] + vehicle['lr'], 'rear_axle': vehicle['lr'],
+                 'profile': profile,
                  'controller': LaunchConfiguration('controller').perform(context),
-                 'open_speed': float(LaunchConfiguration('open_speed').perform(context)),
-                 'open_lateral_accel': float(LaunchConfiguration('open_lateral_accel').perform(context)),
-                 'open_brake': float(LaunchConfiguration('open_brake').perform(context)),
+                 'open_speed': setting('open_speed', defaults[0]),
+                 'open_lateral_accel': setting('open_lateral_accel', defaults[1]),
+                 'open_brake': setting('open_brake', defaults[2]),
                  'width': vehicle['width'], 'length': vehicle['length'],
              }]),
         Node(package='nav2_map_server', executable='map_server', name='map_server',
@@ -62,9 +70,10 @@ def generate_launch_description():
         DeclareLaunchArgument('map_name', default_value='berlin'),
         DeclareLaunchArgument('pin_bridge', default_value='true'),
         DeclareLaunchArgument('rviz', default_value='false'),
+        DeclareLaunchArgument('profile', default_value='stable', choices=['stable', 'sprint']),
         DeclareLaunchArgument('controller', default_value='mppi'),
-        DeclareLaunchArgument('open_speed', default_value='9.8'),
-        DeclareLaunchArgument('open_lateral_accel', default_value='9.0'),
-        DeclareLaunchArgument('open_brake', default_value='7.0'),
+        DeclareLaunchArgument('open_speed', default_value=''),
+        DeclareLaunchArgument('open_lateral_accel', default_value=''),
+        DeclareLaunchArgument('open_brake', default_value=''),
         OpaqueFunction(function=configure),
     ])

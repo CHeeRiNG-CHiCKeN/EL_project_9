@@ -5,6 +5,29 @@ Berlin map, Gym bridge, and race manager using ROS 2 Humble. The racer estimates
 pose and speed from `/scan` and the static map. Its only actuator interface is
 `ackermann_msgs/msg/AckermannDriveStamped` on `/drive`.
 
+## Speed profiles
+
+The default `stable` profile keeps the original controller. For the experimental
+Berlin simulation profile, use MPPI and select sprint in terminal 2 after
+building and sourcing the workspace as described below.
+
+```bash
+ros2 launch berlin_fast berlin.launch.py profile:=sprint
+```
+
+For a standalone evaluation with the manager included, use a fresh output
+directory and a free ROS domain.
+
+```bash
+python3 berlin_fast/tools/evaluate.py 5 3571 race_result/sprint_3571_5 --profile sprint --domain 90
+```
+
+Sprint plans braking from the curvature and free width ahead. It looks for
+a blocked outside line up to 3.6 m ahead and slows for tight obstructed turns.
+The launch defaults for open_speed, open_lateral_accel and open_brake are
+7.05 m/s, 14.2 m/s² and 8.6 m/s² respectively. These are planning limits.
+The MPPI rollout still checks clearance and can issue a stop.
+
 ## Build and run
 
 From the workspace root, build the package and source the same ROS
