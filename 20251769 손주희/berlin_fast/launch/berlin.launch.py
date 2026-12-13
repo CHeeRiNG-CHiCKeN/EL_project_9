@@ -1,4 +1,6 @@
 from pathlib import Path
+import os
+import shutil
 
 from ament_index_python.packages import get_package_prefix, get_package_share_directory
 from launch import LaunchDescription
@@ -17,8 +19,15 @@ def configure(context):
     sim = Path(get_package_share_directory('stack_master')) / 'config' / 'SIM'
     config = yaml.safe_load((sim / 'sim.yaml').read_text())['bridge']['ros__parameters']
     vehicle = yaml.safe_load((sim / 'sim_params.yaml').read_text())
+    # Optional on Linux. Use a CPU allowed by the container, never a fixed host ID.
+    prefix = None
+    if LaunchConfiguration('pin_bridge').perform(context).lower() == 'true':
+        if hasattr(os, 'sched_getaffinity') and shutil.which('taskset'):
+            allowed = sorted(os.sched_getaffinity(0))
+            if len(allowed) > 1:
+                prefix = f'taskset -c {allowed[-1]}'
     return [
-        Node(package='f1tenth_gym_ros', executable='gym_bridge', name='bridge',
+        Node(package='f1tenth_gym_ros', executable='gym_bridge', name='bridge', prefix=prefix,
              parameters=[str(sim / 'sim.yaml'), {
                  'map_path': str(map_file), 'sim_params': str(sim / 'sim_params.yaml'),
                  'kb_teleop': False,
@@ -51,6 +60,7 @@ def configure(context):
 def generate_launch_description():
     return LaunchDescription([
         DeclareLaunchArgument('map_name', default_value='berlin'),
+        DeclareLaunchArgument('pin_bridge', default_value='true'),
         DeclareLaunchArgument('rviz', default_value='false'),
         DeclareLaunchArgument('controller', default_value='mppi'),
         DeclareLaunchArgument('open_speed', default_value='9.8'),

@@ -129,3 +129,17 @@ latest scan. In stack.log, scan_dt is the time between processed scans in
 seconds. control_ms covers the scan callback through command publication.
 Neither value measures the raw simulator rate. The scorer measures elapsed
 wall time, so fixed-step Gym results cannot establish a scored lap time.
+
+## CPU placement and clearance calculations
+
+On Linux with taskset and multiple allowed CPUs, the launch file pins only
+the Gym bridge process to the last allowed logical CPU. The controller and
+scorer keep the inherited CPU mask. To compare with unrestricted scheduling,
+run `ros2 launch berlin_fast berlin.launch.py pin_bridge:=false`. On systems
+without taskset or CPU affinity support, launch uses the inherited mask.
+This option leaves the simulator integration step and the scoring clock unchanged.
+
+The planner and MPPI use the same five equally spaced body discs as before.
+For each LiDAR return, its projection on the vehicle axis selects the nearest
+disc. Map clearance is still evaluated separately at every disc. Numba compiles
+this calculation and the scan matching iteration before the first drive command.
