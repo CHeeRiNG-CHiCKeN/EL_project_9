@@ -1,0 +1,42 @@
+Panels:
+  - Class: rviz_common/Displays
+    Name: Displays
+Visualization Manager:
+  Class: ""
+  Displays:
+    - Class: rviz_default_plugins/Map
+      Name: Map
+      Enabled: true
+      Topic:
+        Value: /map
+        Durability Policy: Transient Local
+        Reliability Policy: Reliable
+    - Class: rviz_default_plugins/Path
+      Name: Planned path
+      Enabled: true
+      Color: 47; 197; 125
+      Line Style: Lines
+      Topic:
+        Value: /berlin/path
+    - Class: rviz_default_plugins/Pose
+      Name: Scan-matched pose
+      Enabled: true
+      Color: 245; 133; 43
+      Topic:
+        Value: /berlin/pose
+    - Class: rviz_default_plugins/MarkerArray
+      Name: Race manager obstacles
+      Enabled: true
+      Topic:
+        Value: /sim/obstacles/markers
+        Durability Policy: Transient Local
+        Reliability Policy: Reliable
+  Global Options:
+    Background Color: 38; 43; 49
+    Fixed Frame: map
+    Frame Rate: 30
+  Views:
+    Current:
+      Class: rviz_default_plugins/TopDownOrtho
+      Name: Top view
+      Scale: 28
