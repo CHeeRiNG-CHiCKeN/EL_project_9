@@ -1,0 +1,16 @@
+seed,num_obstacles,first_session_laps_completed,scored_session_laps_completed,scored_session_best_lap_s,scored_session_avg_lap_s,first_failure_cause
+3571,1,0,0,,,충돌:obstacle
+3571,3,0,0,,,충돌:obstacle
+3571,5,0,0,,,충돌:wall
+5179,1,1,1,44.124,44.124,충돌:obstacle
+5179,3,0,0,,,충돌:obstacle
+5179,5,0,0,,,충돌:wall
+6259,1,0,0,,,충돌:wall
+6259,3,0,0,,,충돌:wall
+6259,5,0,0,,,충돌:wall
+7919,1,0,0,,,충돌:obstacle
+7919,3,0,0,,,충돌:obstacle
+7919,5,0,0,,,충돌:wall
+8623,1,0,0,,,충돌:wall
+8623,3,0,0,,,충돌:wall
+8623,5,0,0,,,충돌:wall
