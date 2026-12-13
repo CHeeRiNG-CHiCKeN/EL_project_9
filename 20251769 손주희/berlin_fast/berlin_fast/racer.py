@@ -52,6 +52,19 @@ class TrackMap:
         field = self.field
         self.gradient_y, self.gradient_x = np.gradient(field, self.resolution)
 
+        self.empty_cloud = np.empty((0, 2))
+        self.body_clearance(np.zeros((1, 2)), np.array([[1., 0.]]), np.arange(5.), None)
+
+    def body_clearance(self, positions, directions, body, obstacles):
+        shape = positions.shape[:-1]
+        headings = np.broadcast_to(directions, positions.shape)
+        cloud = self.empty_cloud if obstacles is None else obstacles.data
+        wall, obstacle = body_distances(
+            np.ascontiguousarray(positions.reshape(-1, 2)),
+            headings.reshape(-1, 2).copy(), body, self.origin, self.axes,
+            self.clearance, cloud)
+        return np.minimum(wall, obstacle).reshape(shape), obstacle.reshape(shape)
+
     def pixels(self, points):
         delta = points - self.origin
         pixels = self.axes @ delta.reshape(-1, 2).T
@@ -69,6 +82,39 @@ def bilinear(grid, row, col):
     v = min(j + 1, grid.shape[1] - 1)
     return ((1 - di) * ((1 - dj) * grid[i, j] + dj * grid[i, v])
             + di * ((1 - dj) * grid[u, j] + dj * grid[u, v]))
+
+
+@njit(cache=True)
+def body_distances(points, headings, body, origin, axes, grid, cloud):
+    """Minimum wall and obstacle distances for each five-disc footprint."""
+    walls = np.empty(len(points))
+    obstacles = np.empty(len(points))
+    spacing = body[1] - body[0]
+    for i in range(len(points)):
+        x, y = points[i]
+        dx, dy = headings[i]
+        wall = np.inf
+        for offset in body:
+            px = x + offset * dx - origin[0]
+            py = y + offset * dy - origin[1]
+            row = axes[0, 0] * px + axes[0, 1] * py - 0.5
+            col = axes[1, 0] * px + axes[1, 1] * py - 0.5
+            if not (0 <= row <= grid.shape[0]-1 and 0 <= col <= grid.shape[1]-1):
+                wall = 0.
+                break
+            wall = min(wall, bilinear(grid, row, col))
+        walls[i] = wall
+        # Project onto the body axis. For evenly spaced discs, rounding
+        # the projection gives the exact nearest disc for each return.
+        closest = np.inf
+        for ox, oy in cloud:
+            rx, ry = ox - x, oy - y
+            projection = rx * dx + ry * dy
+            idx = int(np.rint((projection - body[0]) / spacing)) if spacing else 0
+            offset = body[max(0, min(idx, len(body) - 1))]
+            closest = min(closest, (rx - dx * offset)**2 + (ry - dy * offset)**2)
+        obstacles[i] = np.sqrt(closest)
+    return walls, obstacles
 
 
 @njit(cache=True)
@@ -103,6 +149,22 @@ def scan_equations(points, pose, origin, axes, field, gradient_x, gradient_y, ya
     return hessian, rhs, count
 
 
+@njit(cache=True)
+def fit_scan(points, initial, origin, axes, field, gx, gy, yaw):
+    pose = initial.copy()
+    for _ in range(8):
+        hessian, rhs, count = scan_equations(points, pose, origin, axes, field, gx, gy, yaw)
+        if count < max(30, len(points) * 0.35):
+            return None
+        step = np.linalg.solve(hessian, rhs)
+        for j in range(3):
+            bound = 0.05 if j == 2 else 0.10
+            pose[j] += max(-bound, min(bound, step[j]))
+        if step @ step < 1e-6:
+            break
+    return pose
+
+
 class ScanLocalization:
     def __init__(self, track_map, initial_pose):
         self.map = track_map
@@ -114,17 +176,10 @@ class ScanLocalization:
         self.fit(np.zeros((8, 2))[::4], self.pose)
 
     def fit(self, points, initial):
-        pose = initial.copy()
-        for _ in range(8):
-            hessian, rhs, count = scan_equations(
-                points, pose, self.map.origin, self.map.axes, self.map.field,
-                self.map.gradient_x, self.map.gradient_y, self.map.yaw)
-            if count < max(30, len(points) * 0.35):
-                return None
-            step = np.linalg.solve(hessian, rhs)
-            pose += np.clip(step, [-0.10, -0.10, -0.05], [0.10, 0.10, 0.05])
-            if np.linalg.norm(step) < 0.001:
-                break
+        pose = fit_scan(points, initial, self.map.origin, self.map.axes, self.map.field,
+                        self.map.gradient_x, self.map.gradient_y, self.map.yaw)
+        if pose is None:
+            return None
         if self.map.distance(pose[None, :2])[0] < 0.08:
             return None
         return pose
@@ -265,11 +320,8 @@ class LatticePlanner:
         tangents /= np.linalg.norm(tangents, axis=1, keepdims=True)
         normals = np.column_stack((-tangents[:, 1], tangents[:, 0]))
         grid = centers[:, None, :] + normals[:, None, :] * self.offsets[None, :, None]
-        footprint = grid[:, :, None, :] + tangents[:, None, None, :] * self.body[None, None, :, None]
-        clearance = self.map.distance(footprint).min(axis=-1)
-        if obstacles is not None:
-            obstacle_clearance = obstacles.query(footprint)[0].min(axis=-1)
-            clearance = np.minimum(clearance, obstacle_clearance)
+        clearance, obstacle_clearance = self.map.body_clearance(
+            grid, tangents[:, None, :], self.body, obstacles)
         costs = 0.23 * self.offsets**2 + 0.065 / np.maximum(clearance - self.radius + 0.04, 0.04)
         if obstacles is not None:
             # A tight turn cannot be followed by an immediate cut to the
@@ -416,7 +468,10 @@ class Racer(Node):
             self.obstacles.popleft()
         cloud = np.vstack([entry[1] for entry in self.obstacles])
         if len(cloud):
-            _, keep = np.unique(np.floor(cloud / 0.035).astype(int), axis=0, return_index=True)
+            # Treat each pair of cell indices as a single key. Keep the
+            # first return in each cell, as in unique(..., axis=0).
+            cells = np.ascontiguousarray(np.floor(cloud / 0.035).astype(np.int32))
+            _, keep = np.unique(cells.view(np.int64), return_index=True)
             cloud = cloud[keep]
         obstacles = cKDTree(cloud) if len(cloud) else None
         plan = self.planner.plan(pose, obstacles)

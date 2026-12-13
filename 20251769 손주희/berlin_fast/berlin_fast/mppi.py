@@ -118,6 +118,9 @@ class ResidualMPPI:
         self.stopped_since = None
 
     def footprint_margin(self, positions, directions, obstacles):
+        if hasattr(self.map, 'body_clearance'):
+            clearance, _ = self.map.body_clearance(positions, directions, self.body, obstacles)
+            return clearance - self.radius
         footprint = positions[..., None, :] + directions[..., None, :] * self.body[:, None]
         margin = self.map.distance(footprint).min(axis=-1) - self.radius
         if obstacles is not None:

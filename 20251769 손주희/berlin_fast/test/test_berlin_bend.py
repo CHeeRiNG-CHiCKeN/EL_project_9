@@ -77,3 +77,19 @@ def test_open_outside_before_hairpin_apex(track, pose, obstacle):
     assert planner.exit_line is None
     assert np.all(clearance >= planner.radius)
     assert path[np.argmin(abs(path[:, 0] - obstacle[0])), 1] > obstacle[1] + 0.30
+
+
+@pytest.mark.parametrize('ends', [(-0.1884, 0.1884), (-0.1884, 0.3134)])
+def test_body_clearance_matches_explicit_disc_queries(track, ends):
+    rng = np.random.default_rng(6259)
+    points = rng.uniform([-3., -6.], [0., -3.], size=(23, 57, 2))
+    points[0, 0] = [100., 100.]
+    axes = direction(rng.uniform(-np.pi, np.pi, size=(23, 1)))
+    body = np.linspace(*ends, 5)
+    footprint = points[..., None, :] + axes[..., None, :] * body[:, None]
+    wall = track.distance(footprint).min(axis=-1)
+    for cloud in (None, cKDTree(rng.normal([-1., -4.], 0.5, size=(160, 2)))):
+        gap, obstacle = track.body_clearance(points, axes, body, cloud)
+        ref = np.inf if cloud is None else cloud.query(footprint)[0].min(axis=-1)
+        np.testing.assert_allclose(obstacle, ref, atol=1e-10)
+        np.testing.assert_allclose(gap, np.minimum(wall, ref), atol=1e-10)
