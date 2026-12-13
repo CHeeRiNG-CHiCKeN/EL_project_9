@@ -1,0 +1,125 @@
+{
+  "started_at": "2026-12-13T19:59:33",
+  "map": "berlin",
+  "waypoints_file": "stack_master/maps/berlin/global_waypoints.json",
+  "seed": 8623,
+  "laps_completed": 10,
+  "best_lap": 11.66,
+  "laps": [
+    {
+      "lap": 1,
+      "time": 13.341,
+      "obstacle": 0,
+      "wall": 0,
+      "total": 0,
+      "partial": false,
+      "session": 1
+    },
+    {
+      "lap": 2,
+      "time": 11.669,
+      "obstacle": 0,
+      "wall": 0,
+      "total": 0,
+      "partial": false,
+      "session": 1
+    },
+    {
+      "lap": 3,
+      "time": 13.023,
+      "obstacle": 0,
+      "wall": 0,
+      "total": 0,
+      "partial": false,
+      "session": 1
+    },
+    {
+      "lap": 4,
+      "time": 13.041,
+      "obstacle": 0,
+      "wall": 0,
+      "total": 0,
+      "partial": false,
+      "session": 1
+    },
+    {
+      "lap": 5,
+      "time": 12.405,
+      "obstacle": 0,
+      "wall": 0,
+      "total": 0,
+      "partial": false,
+      "session": 1
+    },
+    {
+      "lap": 6,
+      "time": 12.8,
+      "obstacle": 0,
+      "wall": 0,
+      "total": 0,
+      "partial": false,
+      "session": 1
+    },
+    {
+      "lap": 7,
+      "time": 12.328,
+      "obstacle": 0,
+      "wall": 0,
+      "total": 0,
+      "partial": false,
+      "session": 1
+    },
+    {
+      "lap": 8,
+      "time": 13.63,
+      "obstacle": 0,
+      "wall": 0,
+      "total": 0,
+      "partial": false,
+      "session": 1
+    },
+    {
+      "lap": 9,
+      "time": 11.66,
+      "obstacle": 0,
+      "wall": 0,
+      "total": 0,
+      "partial": false,
+      "session": 1
+    },
+    {
+      "lap": 10,
+      "time": 12.952,
+      "obstacle": 0,
+      "wall": 0,
+      "total": 0,
+      "partial": false,
+      "session": 1
+    }
+  ],
+  "total_time": 126.849,
+  "collisions": {
+    "obstacle": 0,
+    "wall": 0,
+    "total": 0
+  },
+  "collision_events": [],
+  "teleports": [],
+  "timing_started_epoch": 1797159579.0541544,
+  "finished": null,
+  "finished_at": null,
+  "stopped_at": 127.053,
+  "time_limit_s": 180.0,
+  "session_max_laps": 10,
+  "session_restart_back_m": 3.0,
+  "sessions": [
+    {
+      "id": 1,
+      "first_lap": 1,
+      "last_lap": 10,
+      "lap_count": 10,
+      "best_lap": 11.66,
+      "ended_by": "10 laps"
+    }
+  ]
+}

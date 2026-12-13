@@ -28,3 +28,5 @@ python3 berlin_fast/tools/summarize.py "$run"
 ## 고속형 실행
 
 기본값은 안정형 `stable`이다. 고속형은 위 평가 명령에 `--profile sprint`를 추가하거나 별도 실행 시 `ros2 launch berlin_fast berlin.launch.py profile:=sprint`를 사용한다.
+
+[고속형 15개 조건 평가 결과](results/sprint_20261213/)에서 완주 여부와 랩타임을 확인할 수 있다.

@@ -1,0 +1,52 @@
+{
+  "started_at": "2026-12-13T20:16:34",
+  "map": "berlin",
+  "waypoints_file": "stack_master/maps/berlin/global_waypoints.json",
+  "seed": 3571,
+  "laps_completed": 1,
+  "best_lap": 12.273,
+  "laps": [
+    {
+      "lap": 1,
+      "time": 12.273,
+      "obstacle": 0,
+      "wall": 0,
+      "total": 0,
+      "partial": false,
+      "session": 1
+    }
+  ],
+  "total_time": 12.273,
+  "collisions": {
+    "obstacle": 0,
+    "wall": 1,
+    "total": 1
+  },
+  "collision_events": [
+    {
+      "t": 18.561,
+      "lap": 1,
+      "kind": "wall",
+      "x": 0.081,
+      "y": -2.763
+    }
+  ],
+  "teleports": [],
+  "timing_started_epoch": 1797160603.0680044,
+  "finished": null,
+  "finished_at": null,
+  "stopped_at": 19.239,
+  "time_limit_s": 180.0,
+  "session_max_laps": 10,
+  "session_restart_back_m": 3.0,
+  "sessions": [
+    {
+      "id": 1,
+      "first_lap": 1,
+      "last_lap": 1,
+      "lap_count": 1,
+      "best_lap": 12.273,
+      "ended_by": "collision"
+    }
+  ]
+}
