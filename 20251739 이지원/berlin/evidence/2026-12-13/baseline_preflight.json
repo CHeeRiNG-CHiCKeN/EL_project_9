@@ -1,0 +1,20 @@
+{
+  "image": "misys:berlin_eval_20261213",
+  "changed_runtime": [
+    "evaluation_monitor.py"
+  ],
+  "official_targets": {
+    "/home/misys/forza_ws/race_stack/stack_master/config/SIM/sim.yaml": "f5db3caf244412bd2c68f477b2ef874e2af484da51a214240002920684ad0da9",
+    "/home/misys/forza_ws/race_stack/install/stack_master/share/stack_master/config/SIM/sim.yaml": "f5db3caf244412bd2c68f477b2ef874e2af484da51a214240002920684ad0da9",
+    "/home/misys/forza_ws/race_stack/utilities/nodes/race_manager/race_manager/report.py": "273d64935afe2c6ad1cb002f59de214068450a4f9c50305c2d74eda52624cbf4",
+    "/home/misys/forza_ws/race_stack/install/race_manager/lib/python3.10/site-packages/race_manager/report.py": "273d64935afe2c6ad1cb002f59de214068450a4f9c50305c2d74eda52624cbf4",
+    "/home/misys/forza_ws/race_stack/utilities/nodes/race_manager/race_manager/scorer.py": "b265905613d0b41d1f0fdcca1b1905054c119e8cb033d0697357fd4a895eab6b",
+    "/home/misys/forza_ws/race_stack/install/race_manager/lib/python3.10/site-packages/race_manager/scorer.py": "b265905613d0b41d1f0fdcca1b1905054c119e8cb033d0697357fd4a895eab6b",
+    "/home/misys/forza_ws/race_stack/utilities/nodes/race_manager/race_manager/obstacle_spawner.py": "6208d32113d30465ed9a5deb91b3bdc8f980203840d6fde0406fc83dd397941e",
+    "/home/misys/forza_ws/race_stack/install/race_manager/lib/python3.10/site-packages/race_manager/obstacle_spawner.py": "6208d32113d30465ed9a5deb91b3bdc8f980203840d6fde0406fc83dd397941e",
+    "/home/misys/forza_ws/race_stack/utilities/nodes/race_manager/config/race_manager_params.yaml": "68523c3bd6dfa0cc82ea50d678e2c4305bca559ebf0d5b57d197eca357fcfb2e",
+    "/home/misys/forza_ws/race_stack/install/race_manager/share/race_manager/config/race_manager_params.yaml": "68523c3bd6dfa0cc82ea50d678e2c4305bca559ebf0d5b57d197eca357fcfb2e"
+  },
+  "network": "none",
+  "autonomy_unchanged": true
+}

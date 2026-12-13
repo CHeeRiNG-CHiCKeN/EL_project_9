@@ -1,0 +1,270 @@
+--- a/eval_profile.json
++++ b/eval_profile.json
+@@ -4,15 +4,15 @@
+   "scale": 1.0,
+   "evasion": 0.55,
+   "switch_delay": 0.0,
+-  "preview_lateral_accel": 9.0,
+-  "preview_braking": 6.0,
++  "preview_lateral_accel": 7.5,
++  "preview_braking": 5.0,
+   "trailing_gap": 2.5,
+   "planner": "side_fallback",
+   "adaptive_spline": true,
+   "duration": 180,
+   "min_laps": 10,
+   "max_laps": 10,
+-  "joint_obstacles": false,
++  "joint_obstacles": true,
+   "path_relative_error": true,
+   "velocity_source": "scan_imu",
+   "measured_tracking": true,
+@@ -27,9 +27,10 @@
+   "narrow_passage": true,
+   "wall_margin": 0.17,
+   "rank_clearance_candidates": true,
+-  "reaction_time": 0.12,
++  "reaction_time": 0.15,
+   "front_reserve": 0.22,
+   "prediction_time": 0.035,
+-  "top_speed": 7.3,
+-  "steering_accel": 11.5
+-}
++  "top_speed": 5.8,
++  "steering_accel": 7.0,
++  "visibility_braking": 4.0
++}
+\ No newline at end of file
+--- a/evaluation_pp.py
++++ b/evaluation_pp.py
+@@ -1,11 +1,14 @@
+ """Single Pure Pursuit controller with frozen profile and path speed preview."""
+ import json
+ import math
++import time
+ from pathlib import Path
+ import numpy as np
+ import rclpy
+ from controller.controller_manager import Controller
+-from path_speed_preview import preview_speed_limit, pursuit_target, passing_limit
++from path_speed_preview import preview_speed_limit, pursuit_target, passing_limit, visibility_speed_limit
++from sensor_msgs.msg import LaserScan
++from rclpy.qos import qos_profile_sensor_data
+ 
+ 
+ class EvaluationPP(Controller):
+@@ -14,6 +17,11 @@
+         if self.profile['pose_source'] != 'pf':
+             raise RuntimeError('Evaluation requires sensor-based localization')
+         super().__init__()
++        self.visibility_scan=None
++        self.visibility_scan_time=0.
++        if self.profile.get('visibility_braking'):
++            self.visibility_subscription=self.create_subscription(
++                LaserScan,'/scan',self.visibility_scan_cb,qos_profile_sensor_data)
+ 
+     def init_pp_controller(self):
+         super().init_pp_controller()
+@@ -29,6 +37,10 @@
+             self.pp_controller.calc_lateral_error_norm = self.path_lateral_error_norm
+         self.stock_target = self.pp_controller.calc_L1_point
+         self.pp_controller.calc_L1_point = self.metric_target
++
++    def visibility_scan_cb(self,message):
++        self.visibility_scan=message
++        self.visibility_scan_time=time.monotonic()
+ 
+     def metric_target(self, error):
+         # Keep the stock nearest-index and speed-controller curvature updates.
+@@ -107,6 +119,14 @@
+         if getattr(self,'observed',None):
+             cap=min(cap,passing_limit(self.observed,self.position_in_map_frenet,
+                 getattr(self,'path_sd',None),self.track_length,self.speed_now))
++        if self.profile.get('visibility_braking'):
++            scan=self.visibility_scan
++            if scan is None or time.monotonic()-self.visibility_scan_time>.6:
++                return 0.,float(steer)
++            cap=min(cap,visibility_speed_limit(
++                self.waypoint_array_in_map,self.position_in_map,scan.ranges,
++                scan.angle_min,scan.angle_increment,scan.range_max,
++                braking=self.profile['visibility_braking']))
+         # PP may request more curvature than the reference path while
+         # correcting a lateral error. Apply the bicycle-model speed bound
+         # to the actual steering demand as well as the previewed path.
+--- a/forza_trial_spliner.py
++++ b/forza_trial_spliner.py
+@@ -39,6 +39,23 @@
+         h11 = -4*u**3+7*u**4-3*u**5
+         result = result + length*(slopes[index]*h10+slopes[index+1]*h11)
+     return result
++
++
++def anchored_maneuver(cur_s, apex_s, span, release_s, track_length):
++    """Anchor the accepted lateral maneuver at the measured car state."""
++    current = apex_s + (cur_s-apex_s+track_length/2) % track_length-track_length/2
++    front, rear = apex_s-span/2, apex_s+span/2
++    stations = [current-.2,current]
++    fractions = [None,None]
++    if front > current+.2:
++        stations.append(front)
++        fractions.append(1.)
++    if rear > stations[-1]+.1:
++        stations.append(rear)
++        fractions.append(1.)
++    stations.append(max(release_s,stations[-1]+2.))
++    fractions.append(0.)
++    return np.asarray(stations),fractions
+ 
+ 
+ def trajectory_speed_profile(xy, reference_speed, lateral_accel=5.0,
+@@ -961,15 +978,20 @@
+             # Spline spatialy for d with s as base
+             # TODO read from ros params to make consistent in case it changes
+             spline_resolution = 0.1
+-            spatial_spline = Spline(
+-                x=evasion_points[:, 0], y=evasion_points[:, 1])
++            entry_slope = float(np.clip(self.cur_vd/max(abs(self.cur_vs),.3),-.75,.75))
++            stations,fractions = anchored_maneuver(
++                self.cur_s,s_apex,obstacle_span,
++                evasion_points[-1,0],self.gb_max_s)
++            offsets = [self.cur_d-.2*entry_slope,self.cur_d]
++            offsets.extend(d_apex*value for value in fractions[2:])
++            slopes = [entry_slope,entry_slope]+[0.]*(len(stations)-2)
++            spatial_spline = lambda query: smooth_offset(stations,offsets,query,slopes)
+             evasion_s = np.arange(
+-                evasion_points[0, 0], evasion_points[-1, 0], spline_resolution)
++                stations[0], stations[-1], spline_resolution)
+             # Clipe the d to the apex distance
+-            if d_apex < 0:
+-                evasion_d = np.clip(spatial_spline(evasion_s), d_apex, 0)
+-            else:
+-                evasion_d = np.clip(spatial_spline(evasion_s), 0, d_apex)
++            evasion_d = np.clip(spatial_spline(evasion_s),
++                                min(0.,d_apex,self.cur_d),
++                                max(0.,d_apex,self.cur_d))
+ 
+             # Handle Wrapping of s
+             evasion_s = evasion_s % self.gb_max_s
+@@ -983,8 +1005,9 @@
+                 danger_flag = True
+ 
+             indices = ((evasion_s/wpnt_dist) % self.gb_max_idx).astype(int)
+-            edge = 'd_left' if more_space == 'left' else 'd_right'
+-            bounds = np.array([abs(getattr(gb_wpnts[k],edge)) for k in indices])
++            bounds = np.array([abs(getattr(gb_wpnts[k],
++                'd_left' if offset>=0 else 'd_right'))
++                for k,offset in zip(indices,evasion_d)])
+             offset = np.abs(evasion_d)
+             danger_flag = (danger_flag or not np.isfinite(bounds).all()
+                 or not np.isfinite(resp).all()
+--- a/path_speed_preview.py
++++ b/path_speed_preview.py
+@@ -1,6 +1,38 @@
+ """Speed envelope from an ordered path, its curvature, and braking distance."""
+ import math
+ import numpy as np
++
++
++def visibility_speed_limit(path, pose, ranges, angle_min, angle_increment,
++                           range_max, braking=4., reserve=.45, laser_offset=.27):
++    """Brake within the visible prefix of the planned path using LiDAR only."""
++    path=np.asarray(path,dtype=float)
++    pose=np.asarray(pose,dtype=float).reshape(-1)
++    ranges=np.asarray(ranges,dtype=float)
++    if (path.ndim!=2 or path.shape[1]<2 or len(pose)<3 or len(path)<3
++            or ranges.ndim!=1 or len(ranges)<3
++            or not np.isfinite(path[:,:2]).all() or not np.isfinite(pose[:3]).all()
++            or not math.isfinite(angle_min) or not math.isfinite(angle_increment)
++            or angle_increment<=0 or braking<=0):
++        return 0.
++    nearest=int(np.argmin(np.sum((path[:,:2]-pose[:2])**2,axis=1)))
++    xy=path[nearest:,:2]
++    if len(xy)<3:return 0.
++    distance=np.r_[0.,np.cumsum(np.linalg.norm(np.diff(xy,axis=0),axis=1))]
++    c,s=np.cos(pose[2]),np.sin(pose[2])
++    delta=xy-(pose[:2]+laser_offset*np.array([c,s]))
++    angle=np.arctan2(-s*delta[:,0]+c*delta[:,1],c*delta[:,0]+s*delta[:,1])
++    index=np.rint((angle-angle_min)/angle_increment).astype(int)
++    in_view=(index>=0)&(index<len(ranges))
++    observed=ranges[np.clip(index,0,len(ranges)-1)]
++    observed=np.where(np.isposinf(observed),range_max,observed)
++    visible=in_view&np.isfinite(observed)&(observed>.1)&(
++        np.linalg.norm(delta,axis=1)<=observed-.10)
++    relevant=(distance>=.5)&(distance<=8.)
++    hidden=np.flatnonzero(relevant&~visible)
++    if not len(hidden):return math.inf
++    stopping_distance=max(0.,float(distance[hidden[0]])-reserve)
++    return math.sqrt(2.*braking*stopping_distance)
+ 
+ 
+ def passing_limit(objects, ego, path_sd, length, speed):
+--- a/spline_side_fallback.py
++++ b/spline_side_fallback.py
+@@ -70,6 +70,13 @@
+                 grouped.append((obstacle, lower, upper))
+         return [obstacle for obstacle, start, end in grouped if end > -0.35]
+ 
++    def _can_reconsider(self):
++        interval = getattr(self,'committed_interval',None)
++        if interval is None:
++            return True
++        ahead = (interval[0]-self.cur_s+self.gb_max_s/2)%self.gb_max_s-self.gb_max_s/2
++        return abs(self.cur_d)<.20 and ahead>max(1.5,.35*max(self.cur_vs,0.))
++
+     def _more_space(self, obstacle, gb_wpnts, gb_idxs):
+         self.planned_obstacle = obstacle.s_center
+         self.planned_bounds = obstacle.d_right, obstacle.d_left
+@@ -83,14 +90,6 @@
+                 span = (end - start) % self.gb_max_s
+                 local = (self.planned_obstacle - start + half_track) % self.gb_max_s - half_track
+                 self.side_committed = self.side_committed or -0.35 <= local <= span + 0.35
+-            if self.side_committed and self.committed_bounds is not None:
+-                edge_change = max(abs(obstacle.d_right - self.committed_bounds[0]),
+-                                  abs(obstacle.d_left - self.committed_bounds[1]))
+-                # A new observation can expose another face or another object.
+-                # Reconsider an old decision while lateral switching remains
+-                # allowed by the stock planner.
+-                if edge_change > 0.15 and abs(self.cur_d) < 0.20:
+-                    self.side_committed = False
+         if self.side_committed:
+             side = self.last_ot_side
+         else:
+@@ -116,7 +115,10 @@
+                 self.committed_interval = None
+         signature=tuple(sorted((o.id,round(o.d_right,1),round(o.d_left,1),o.is_static)
+                                for o in obstacles.obstacles))
+-        reconsider=(abs(self.cur_d)<.20 and signature!=getattr(self,'ranked_signature',None))
++        # Keep the accepted maneuver while passing its measured interval.
++        # Repeated small footprint updates used to flip the lane mid-turn.
++        reconsider=(self._can_reconsider()
++                    and signature!=getattr(self,'ranked_signature',None))
+         if getattr(self,'rank_candidates',False) and (self.committed_obstacle is None or reconsider):
+             self.ranked_signature=signature
+             if reconsider:self.committed_obstacle=self.committed_bounds=self.committed_interval=None
+@@ -174,6 +176,10 @@
+             self.committed_bounds = self.planned_bounds
+         if waypoints.wpnts:
+             self.committed_interval = self.planned_interval
++        elif (self.planned_obstacle is not None and self.rank_candidates
++              and self._can_reconsider()):
++            self.committed_obstacle = self.committed_bounds = self.committed_interval = None
++            return self._ranked_spline(obstacles,gb_wpnts)
+         elif self.planned_obstacle is not None:
+             # A currently observed maneuver was rejected, unlike a temporary
+             # detection dropout. Invalidate cached geometry immediately.
+--- a/official_setting_sha256.json
++++ b/official_setting_sha256.json
+@@ -0,0 +1,12 @@
++{
++  "/home/misys/forza_ws/race_stack/stack_master/config/SIM/sim.yaml": "f5db3caf244412bd2c68f477b2ef874e2af484da51a214240002920684ad0da9",
++  "/home/misys/forza_ws/race_stack/install/stack_master/share/stack_master/config/SIM/sim.yaml": "f5db3caf244412bd2c68f477b2ef874e2af484da51a214240002920684ad0da9",
++  "/home/misys/forza_ws/race_stack/utilities/nodes/race_manager/race_manager/report.py": "273d64935afe2c6ad1cb002f59de214068450a4f9c50305c2d74eda52624cbf4",
++  "/home/misys/forza_ws/race_stack/install/race_manager/lib/python3.10/site-packages/race_manager/report.py": "273d64935afe2c6ad1cb002f59de214068450a4f9c50305c2d74eda52624cbf4",
++  "/home/misys/forza_ws/race_stack/utilities/nodes/race_manager/race_manager/scorer.py": "b265905613d0b41d1f0fdcca1b1905054c119e8cb033d0697357fd4a895eab6b",
++  "/home/misys/forza_ws/race_stack/install/race_manager/lib/python3.10/site-packages/race_manager/scorer.py": "b265905613d0b41d1f0fdcca1b1905054c119e8cb033d0697357fd4a895eab6b",
++  "/home/misys/forza_ws/race_stack/utilities/nodes/race_manager/race_manager/obstacle_spawner.py": "6208d32113d30465ed9a5deb91b3bdc8f980203840d6fde0406fc83dd397941e",
++  "/home/misys/forza_ws/race_stack/install/race_manager/lib/python3.10/site-packages/race_manager/obstacle_spawner.py": "6208d32113d30465ed9a5deb91b3bdc8f980203840d6fde0406fc83dd397941e",
++  "/home/misys/forza_ws/race_stack/utilities/nodes/race_manager/config/race_manager_params.yaml": "68523c3bd6dfa0cc82ea50d678e2c4305bca559ebf0d5b57d197eca357fcfb2e",
++  "/home/misys/forza_ws/race_stack/install/race_manager/share/race_manager/config/race_manager_params.yaml": "68523c3bd6dfa0cc82ea50d678e2c4305bca559ebf0d5b57d197eca357fcfb2e"
++}
+\ No newline at end of file

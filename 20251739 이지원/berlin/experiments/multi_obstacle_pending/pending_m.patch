@@ -1,0 +1,132 @@
+--- a/eval_profile.json
++++ b/eval_profile.json
+@@ -32,5 +32,6 @@
+   "prediction_time": 0.035,
+   "top_speed": 6.5,
+   "steering_accel": 9.0,
+-  "visibility_braking": 2.5
++  "visibility_braking": 2.5,
++  "corridor_optimization": true
+ }
+\ No newline at end of file
+--- a/final_eval.launch.py
++++ b/final_eval.launch.py
+@@ -56,6 +56,7 @@
+                      '-p', 'evasion_dist:='+str(profile['evasion']),
+                      '-p', 'post_apex_0:=1.0', '-p', 'post_apex_1:=1.5', '-p', 'post_apex_2:=2.0',
+                      '-p', 'minimum_obstacle_size:=0.0',
++                     '-p', 'corridor_optimization:='+str(profile.get('corridor_optimization',False)).lower(),
+                      '-p', 'obstacle_lateral_margin:=0.12',
+                      '-p', 'spline_bound_mindist:='+str(profile.get('wall_margin',.25)))
+     state = python('static_corridor_state.py', '--ros-args', '--params-file',
+--- a/forza_trial_spliner.py
++++ b/forza_trial_spliner.py
+@@ -96,9 +96,28 @@
+     return speed, curvature, ds
+ 
+ 
++def cartesian_curvature_cost(offset, base, normal, spacing, limit=1.05, weight=.3):
++    xy=base+normal*offset[:,None]
++    velocity=(xy[2:]-xy[:-2])/(2.*spacing)
++    acceleration=(xy[2:]-2.*xy[1:-1]+xy[:-2])/(spacing*spacing)
++    norm=np.maximum(np.linalg.norm(velocity,axis=1),.05)
++    cross=velocity[:,0]*acceleration[:,1]-velocity[:,1]*acceleration[:,0]
++    curvature=cross/norm**3
++    violation=np.maximum(abs(curvature)-limit,0.)
++    factor=2.*weight*violation*np.sign(curvature)
++    jv=np.c_[acceleration[:,1],-acceleration[:,0]]/norm[:,None]**3
++    jv-=3.*cross[:,None]*velocity/norm[:,None]**5
++    ja=np.c_[-velocity[:,1],velocity[:,0]]/norm[:,None]**3
++    grad=np.zeros_like(offset)
++    grad[:-2]+=factor*np.sum((-jv/(2.*spacing)+ja/spacing**2)*normal[:-2],axis=1)
++    grad[1:-1]+=factor*np.sum((-2.*ja/spacing**2)*normal[1:-1],axis=1)
++    grad[2:]+=factor*np.sum((jv/(2.*spacing)+ja/spacing**2)*normal[2:],axis=1)
++    return weight*float(violation@violation),grad
++
++
+ def corridor_offsets(query, seed, track_s, track_left, track_right,
+                      track_length, cur_s, cur_d, start_slope, finish,
+-                     selected, sides, wall_margin, padding, spacing=0.15):
++                     selected, sides, wall_margin, padding, spacing=0.15, cartesian_converter=None):
+     """Fit a bounded lateral corridor; geometry/dynamics are checked by caller.
+ 
+     The finite-iteration fit is only a candidate, never an optimizer success
+@@ -128,6 +147,11 @@
+     if np.any(lower > upper):
+         return None
+ 
++    base=normal=None
++    if cartesian_converter is not None:
++        base=cartesian_converter(s,np.zeros_like(s)).T
++        normal=cartesian_converter(s,np.ones_like(s)).T-base
++
+     def objective(offset):
+         first, second = np.diff(offset), np.diff(offset, 2)
+         cost = second @ second + 0.001 * (first @ first) + 0.00002 * (offset @ offset)
+@@ -137,6 +161,9 @@
+         gradient[:-2] += 2 * second
+         gradient[1:-1] -= 4 * second
+         gradient[2:] += 2 * second
++        if base is not None:
++            extra,jac=cartesian_curvature_cost(offset,base,normal,spacing)
++            cost+=extra;gradient+=jac
+         return cost, gradient
+ 
+     initial = np.clip(np.interp(grid, query, seed), lower, upper)
+@@ -160,7 +187,7 @@
+                                minimum_obstacle_size=0.0,
+                                adaptive_clearance=False,
+                                anchor_start=False, start_slope=0.0,
+-                               corridor_optimization=False):
++                               corridor_optimization=False, cartesian_converter=None):
+     """Enumerate at most eight paths; reject collisions before selecting one.
+ 
+     Obstacle s/d extents come from perception, not just the obstacle centers.
+@@ -280,7 +307,8 @@
+         if corridor_optimization and anchor_start:
+             fitted = corridor_offsets(
+                 local_s, d, track_s, track_left, track_right, track_length,
+-                cur_s, cur_d, start_slope, finish, selected, sides, wall_margin, padding)
++                cur_s, cur_d, start_slope, finish, selected, sides, wall_margin, padding,
++                cartesian_converter=cartesian_converter)
+             if fitted is None:
+                 continue
+             d = fitted
+@@ -776,7 +804,8 @@
+             adaptive_clearance=self.get_parameter('adaptive_clearance').value,
+             anchor_start=True,
+             start_slope=getattr(self, 'cur_vd', 0.0)/self.cur_vs if self.cur_vs > 0.25 else 0.0,
+-            corridor_optimization=self.get_parameter('corridor_optimization').value)
++            corridor_optimization=self.get_parameter('corridor_optimization').value,
++            cartesian_converter=self.converter.get_cartesian)
+ 
+         reference_speed = np.array([w.vx_mps for w in gb_wpnts])
+         for candidate in candidates:
+--- a/spline_side_fallback.py
++++ b/spline_side_fallback.py
+@@ -103,6 +103,25 @@
+         return side, max(0., obstacle.d_left + self.evasion_dist)
+ 
+     def do_spline(self, obstacles, gb_wpnts):
++        outer=not getattr(self,'candidate_depth',0)
++        self.candidate_depth=getattr(self,'candidate_depth',0)+1
++        attempted=False
++        try:
++            near=[o for o in obstacles.obstacles if o.is_static
++                  and -.35<(o.s_center-self.cur_s+self.gb_max_s/2)%self.gb_max_s-self.gb_max_s/2<6.
++                  and o.d_right<max(0.,self.cur_d)+1.2 and o.d_left>min(0.,self.cur_d)-1.2]
++            if outer and len(near)>=2:
++                attempted=True
++                path,markers=self._validated_spline(obstacles,gb_wpnts)
++                if path.wpnts:return path,markers
++            path,markers=self._single_spline(obstacles,gb_wpnts)
++            if outer and not attempted and not path.wpnts and path.ot_side=='blocked':
++                return self._validated_spline(obstacles,gb_wpnts)
++            return path,markers
++        finally:
++            self.candidate_depth-=1
++
++    def _single_spline(self, obstacles, gb_wpnts):
+         if getattr(self,'joint_obstacles',False):
+             return self._validated_spline(obstacles,gb_wpnts)
+         switch_time = self.last_switch_time

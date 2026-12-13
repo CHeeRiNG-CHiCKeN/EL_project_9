@@ -1,0 +1,6 @@
+{
+  "observation": "e_gpu_screen final measured telemetry",
+  "baseline_margin": 0.026454720800896087,
+  "new_margin": "-inf",
+  "meaning": "Reject the previous nominally clear path because its entry cannot reach the passing lane from the measured car position before the observed front face. This is a necessary screening approximation, not a dynamics proof."
+}

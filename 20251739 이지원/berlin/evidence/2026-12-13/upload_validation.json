@@ -1,0 +1,24 @@
+{
+  "python_syntax": "pass",
+  "installer_shell_syntax": "pass",
+  "payload_runtime_hashes": 26,
+  "official_original_files": 5,
+  "candidate_patches_apply": [
+    "a",
+    "b",
+    "c",
+    "d",
+    "e",
+    "g",
+    "h",
+    "k",
+    "m"
+  ],
+  "relative_markdown_links": "pass",
+  "installer_member_count": 39,
+  "driving_test_resumed": false,
+  "official_scores_recalculated": 32,
+  "installer_check": "install_validation.json",
+  "default_candidate": "L",
+  "pending_candidate_m_driven": false
+}

@@ -1,0 +1,13 @@
+{
+  "reason": "official_time_limit",
+  "seed": 3571,
+  "obstacles": 3,
+  "first_failure": {
+    "cause": "standstill_without_reported_collision",
+    "official_t": 25.211
+  },
+  "operator_resets": 0,
+  "profile_sha256": "c701bcf965f1ae576b1b834683671dc2e7256836904b741528a6f86a4a6c2a00",
+  "official_log": "/home/misys/forza_ws/race_stack/race_result/race_result_20261213_184506.json",
+  "pose_source": "pf"
+}

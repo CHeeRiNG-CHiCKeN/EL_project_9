@@ -1,11 +1,14 @@
 """Single Pure Pursuit controller with frozen profile and path speed preview."""
 import json
 import math
+import time
 from pathlib import Path
 import numpy as np
 import rclpy
 from controller.controller_manager import Controller
-from path_speed_preview import preview_speed_limit, pursuit_target, passing_limit
+from path_speed_preview import preview_speed_limit, pursuit_target, passing_limit, visibility_speed_limit
+from sensor_msgs.msg import LaserScan
+from rclpy.qos import qos_profile_sensor_data
 
 
 class EvaluationPP(Controller):
@@ -14,6 +17,11 @@ class EvaluationPP(Controller):
         if self.profile['pose_source'] != 'pf':
             raise RuntimeError('Evaluation requires sensor-based localization')
         super().__init__()
+        self.visibility_scan=None
+        self.visibility_scan_time=0.
+        if self.profile.get('visibility_braking'):
+            self.visibility_subscription=self.create_subscription(
+                LaserScan,'/scan',self.visibility_scan_cb,qos_profile_sensor_data)
 
     def init_pp_controller(self):
         super().init_pp_controller()
@@ -29,6 +37,10 @@ class EvaluationPP(Controller):
             self.pp_controller.calc_lateral_error_norm = self.path_lateral_error_norm
         self.stock_target = self.pp_controller.calc_L1_point
         self.pp_controller.calc_L1_point = self.metric_target
+
+    def visibility_scan_cb(self,message):
+        self.visibility_scan=message
+        self.visibility_scan_time=time.monotonic()
 
     def metric_target(self, error):
         # Keep the stock nearest-index and speed-controller curvature updates.
@@ -107,6 +119,14 @@ class EvaluationPP(Controller):
         if getattr(self,'observed',None):
             cap=min(cap,passing_limit(self.observed,self.position_in_map_frenet,
                 getattr(self,'path_sd',None),self.track_length,self.speed_now))
+        if self.profile.get('visibility_braking'):
+            scan=self.visibility_scan
+            if scan is None or time.monotonic()-self.visibility_scan_time>.6:
+                return 0.,float(steer)
+            cap=min(cap,visibility_speed_limit(
+                self.waypoint_array_in_map,self.position_in_map,scan.ranges,
+                scan.angle_min,scan.angle_increment,scan.range_max,
+                braking=self.profile['visibility_braking']))
         # PP may request more curvature than the reference path while
         # correcting a lateral error. Apply the bicycle-model speed bound
         # to the actual steering demand as well as the previewed path.

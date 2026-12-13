@@ -28,6 +28,33 @@ def protected_hashes():
     return result
 
 
+def apply_official(bundle):
+    expected=json.loads((bundle/'official_source_sha256.json').read_text())
+    applied={}
+    for name,digest in expected.items():
+        relative=Path(name)
+        if relative.is_absolute() or '..' in relative.parts:
+            raise RuntimeError('Invalid official path')
+        source=bundle/'official'/relative
+        if hashlib.sha256(source.read_bytes()).hexdigest()!=digest:
+            raise RuntimeError('Official file differs: '+name)
+        targets=[STACK/relative]
+        if source.name=='sim.yaml':
+            targets.append(STACK/'install/stack_master/share/stack_master/config/SIM/sim.yaml')
+        elif source.suffix=='.yaml':
+            targets.append(STACK/'install/race_manager/share/race_manager/config'/source.name)
+        else:
+            targets.append(STACK/'install/race_manager/lib/python3.10/site-packages/race_manager'/source.name)
+        for target in targets:
+            target.parent.mkdir(parents=True,exist_ok=True)
+            shutil.copyfile(source,target)
+            applied[str(target)]=hashlib.sha256(target.read_bytes()).hexdigest()
+    reviewed=json.loads((DEST/'official_setting_sha256.json').read_text())
+    if applied!=reviewed:
+        raise RuntimeError('Installed official targets differ from the reviewed ten-file manifest')
+    return applied
+
+
 def main():
     bundle = Path(__file__).resolve().parent/'payload'
     runtime = bundle/'runtime'
@@ -63,6 +90,9 @@ def main():
     after = protected_hashes()
     if before != after:
         raise RuntimeError('Protected simulator/race-manager files changed during installation')
+    # Only the instructor's verified release may update protected files.
+    apply_official(bundle)
+    after = protected_hashes()
     command = ('source /opt/ros/humble/setup.bash; '
                'source /home/misys/forza_ws/race_stack/install/setup.bash; '
                'cd /home/misys/final_eval; '
@@ -76,7 +106,7 @@ def main():
     (DEST/'frozen_manifest.json').write_text(json.dumps(manifest,indent=2))
     shutil.copy2(bundle.parent/'README.md','/home/misys/README.md')
     print('Installed fixed PF/IMU + Spliner + PP evaluation pipeline.')
-    print('Protected package hashes unchanged:',len(after),'files')
+    print('Autonomy stage preserved protected packages; verified official release refreshed baseline:',len(after),'files')
 
 
 if __name__ == '__main__':

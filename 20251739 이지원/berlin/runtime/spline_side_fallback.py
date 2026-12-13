@@ -129,14 +129,16 @@ class SideFallbackSpliner(ObstacleSpliner):
         if getattr(self,'narrow_passage',False):
             clearances.extend(value for value in (.30,.25,.22,.20,.185) if value<preferred_clearance)
         approach = self.pre_apex_0, self.pre_apex_1, self.pre_apex_2
+        departure = self.post_apex_0, self.post_apex_1, self.post_apex_2
         approach_scales = (1.0, 0.75, 0.5) if self.adaptive_approach else (1.0,)
         try:
-            for approach_scale in approach_scales:
+            for approach_scale,departure_scale in ((a,d) for a in approach_scales for d in (1.,.75,.5)):
                 # Retry the same spline with shorter entry knots when its long
                 # transition intersects a narrow corridor. Wall checks and the
                 # obstacle clearance remain in force for every candidate.
                 self.pre_apex_0, self.pre_apex_1, self.pre_apex_2 = (
                     value * approach_scale for value in approach)
+                self.post_apex_0,self.post_apex_1,self.post_apex_2 = (value*departure_scale for value in departure)
                 for clearance in clearances:
                     self.evasion_dist = clearance
                     self.last_switch_time = switch_time
@@ -155,6 +157,7 @@ class SideFallbackSpliner(ObstacleSpliner):
         finally:
             self.evasion_dist = preferred_clearance
             self.pre_apex_0, self.pre_apex_1, self.pre_apex_2 = approach
+            self.post_apex_0, self.post_apex_1, self.post_apex_2 = departure
         if waypoints.wpnts and approach_scale < 1.0:
             self.get_logger().info(
                 f'Validated shorter spline approach scale={approach_scale:.2f}',
@@ -183,6 +186,18 @@ class SideFallbackSpliner(ObstacleSpliner):
 
     def _path_margin(self,path,obstacles,track,occlusion_aware=False):
         margin=float('inf');spacing=track[1].s_m-track[0].s_m
+        # A nominally clear path can require an unreachable last-moment lane
+        # change. Screen its entry using current lateral state and turn bound.
+        if path.wpnts:
+            slope=float(max(-.75,min(.75,getattr(self,'cur_vd',0.)/max(abs(self.cur_vs),.3))))
+            turn_bound=float(self.get_parameter('max_path_curvature').value)
+            for obj in obstacles.obstacles:
+                front=(obj.s_start-self.cur_s+self.gb_max_s/2)%self.gb_max_s-self.gb_max_s/2
+                if not obj.is_static or not -.35<front<2.5:continue
+                point=min(path.wpnts,key=lambda w:abs((w.s_m-obj.s_start+self.gb_max_s/2)%self.gb_max_s-self.gb_max_s/2))
+                room=max(0.,front-.25)
+                change=abs(point.d_m-self.cur_d-slope*room)
+                if change>.5*turn_bound*room*room+.04:return -float('inf')
         for point in path.wpnts:
             ahead=(point.s_m-self.cur_s+self.gb_max_s/2)%self.gb_max_s-self.gb_max_s/2
             if ahead<-.35:continue

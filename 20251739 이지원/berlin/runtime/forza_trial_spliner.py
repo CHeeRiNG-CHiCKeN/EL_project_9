@@ -41,6 +41,18 @@ def smooth_offset(knots, offsets, query, slopes=None):
     return result
 
 
+def measured_entry(stations, offsets, cur_s, cur_d, track_length, fade=1.0):
+    """Keep the baseline maneuver ahead; match its entry to measured position."""
+    relative=(np.asarray(stations)-cur_s+track_length/2)%track_length-track_length/2
+    order=np.argsort(relative)
+    reference=np.interp(0.,relative[order],np.asarray(offsets)[order])
+    u=np.clip(relative/fade,0.,1.)
+    blend=1.-10.*u**3+15.*u**4-6.*u**5
+    corrected=np.asarray(offsets)+(cur_d-reference)*blend
+    keep=relative>=-.2
+    return np.asarray(stations)[keep],corrected[keep]
+
+
 def trajectory_speed_profile(xy, reference_speed, lateral_accel=5.0,
                              acceleration=3.0, braking=4.5):
     """Limit speed on the actual Cartesian path and brake before its bends.
@@ -970,6 +982,9 @@ class ObstacleSpliner(Node):
                 evasion_d = np.clip(spatial_spline(evasion_s), d_apex, 0)
             else:
                 evasion_d = np.clip(spatial_spline(evasion_s), 0, d_apex)
+
+            evasion_s,evasion_d=measured_entry(evasion_s,evasion_d,
+                self.cur_s,self.cur_d,self.gb_max_s)
 
             # Handle Wrapping of s
             evasion_s = evasion_s % self.gb_max_s

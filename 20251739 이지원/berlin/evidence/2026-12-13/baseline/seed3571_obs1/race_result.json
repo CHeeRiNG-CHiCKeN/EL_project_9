@@ -1,0 +1,88 @@
+{
+  "started_at": "2026-12-13T12:46:22",
+  "map": "berlin",
+  "waypoints_file": "/home/misys/forza_ws/race_stack/install/stack_master/../../stack_master/maps/berlin/global_waypoints.json",
+  "seed": 3571,
+  "laps_completed": 5,
+  "best_lap": 10.18,
+  "laps": [
+    {
+      "lap": 1,
+      "time": 10.208,
+      "obstacle": 0,
+      "wall": 0,
+      "total": 0,
+      "partial": false,
+      "session": 1
+    },
+    {
+      "lap": 2,
+      "time": 10.781,
+      "obstacle": 0,
+      "wall": 0,
+      "total": 0,
+      "partial": false,
+      "session": 1
+    },
+    {
+      "lap": 3,
+      "time": 10.18,
+      "obstacle": 0,
+      "wall": 0,
+      "total": 0,
+      "partial": false,
+      "session": 1
+    },
+    {
+      "lap": 4,
+      "time": 10.828,
+      "obstacle": 0,
+      "wall": 0,
+      "total": 0,
+      "partial": false,
+      "session": 1
+    },
+    {
+      "lap": 5,
+      "time": 10.542,
+      "obstacle": 0,
+      "wall": 0,
+      "total": 0,
+      "partial": false,
+      "session": 1
+    }
+  ],
+  "total_time": 52.539,
+  "collisions": {
+    "obstacle": 0,
+    "wall": 1,
+    "total": 1
+  },
+  "collision_events": [
+    {
+      "t": 57.378,
+      "lap": 5,
+      "kind": "wall",
+      "x": -0.87,
+      "y": -4.966
+    }
+  ],
+  "teleports": [],
+  "timing_started_epoch": 1797133602.523667,
+  "finished": "time limit 180 s",
+  "finished_at": 180.057,
+  "stopped_at": null,
+  "time_limit_s": 180.0,
+  "session_max_laps": 10,
+  "session_restart_back_m": 3.0,
+  "sessions": [
+    {
+      "id": 1,
+      "first_lap": 1,
+      "last_lap": 5,
+      "lap_count": 5,
+      "best_lap": 10.18,
+      "ended_by": "collision"
+    }
+  ]
+}

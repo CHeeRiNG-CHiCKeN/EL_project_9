@@ -1,0 +1,8 @@
+{
+  "base_commit": "1d1a70b",
+  "base_directory": "20251739 \uc774\uc9c0\uc6d0/berlin/runtime",
+  "overrides": [
+    "evaluation_monitor.py"
+  ],
+  "latest_official_inputs_required": true
+}

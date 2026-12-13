@@ -1,0 +1,16 @@
+﻿seed,obstacles,first_session_completed_laps,selected_session_id,selected_session_completed_laps,selected_session_best_lap_s,selected_session_mean_lap_s,first_failure_cause,status,collisions,resets,official_finished,image_id
+6259,1,10,1,10,9.908,11.342,none,ten_laps_in_one_session,0,0,,sha256:573bb0f140c51edf02fb0da7337cd5c1682bade0d5f03995574980d4deb8ee78
+6259,3,3,1,3,12.229,14.083,standstill_without_reported_collision,official_time_limit,0,0,time limit 180 s,sha256:573bb0f140c51edf02fb0da7337cd5c1682bade0d5f03995574980d4deb8ee78
+6259,5,3,1,3,14.933,16.267,standstill_without_reported_collision,official_time_limit,0,0,time limit 180 s,sha256:573bb0f140c51edf02fb0da7337cd5c1682bade0d5f03995574980d4deb8ee78
+7919,1,7,1,7,9.45,10.627,wall_collision,official_time_limit,1,0,time limit 180 s,sha256:573bb0f140c51edf02fb0da7337cd5c1682bade0d5f03995574980d4deb8ee78
+7919,3,2,1,2,11.101,11.87,obstacle_collision,official_time_limit,1,0,time limit 180 s,sha256:573bb0f140c51edf02fb0da7337cd5c1682bade0d5f03995574980d4deb8ee78
+7919,5,0,,0,,,obstacle_collision,official_time_limit,1,0,time limit 180 s,sha256:573bb0f140c51edf02fb0da7337cd5c1682bade0d5f03995574980d4deb8ee78
+3571,1,5,1,5,10.18,10.508,wall_collision,official_time_limit,1,0,time limit 180 s,sha256:573bb0f140c51edf02fb0da7337cd5c1682bade0d5f03995574980d4deb8ee78
+3571,3,4,1,4,11.918,13.016,standstill_without_reported_collision,official_time_limit,0,0,time limit 180 s,sha256:573bb0f140c51edf02fb0da7337cd5c1682bade0d5f03995574980d4deb8ee78
+3571,5,0,,0,,,standstill_without_reported_collision,official_time_limit,0,0,time limit 180 s,sha256:573bb0f140c51edf02fb0da7337cd5c1682bade0d5f03995574980d4deb8ee78
+5179,1,6,1,6,9.05,10.238,obstacle_collision,official_time_limit,1,0,time limit 180 s,sha256:573bb0f140c51edf02fb0da7337cd5c1682bade0d5f03995574980d4deb8ee78
+5179,3,2,1,2,10.669,11.466,standstill_without_reported_collision,official_time_limit,0,0,time limit 180 s,sha256:573bb0f140c51edf02fb0da7337cd5c1682bade0d5f03995574980d4deb8ee78
+5179,5,2,1,2,11.861,12.126,standstill_without_reported_collision,official_time_limit,0,0,time limit 180 s,sha256:573bb0f140c51edf02fb0da7337cd5c1682bade0d5f03995574980d4deb8ee78
+8623,1,3,1,3,9.941,12.057,standstill_without_reported_collision,official_time_limit,0,0,time limit 180 s,sha256:573bb0f140c51edf02fb0da7337cd5c1682bade0d5f03995574980d4deb8ee78
+8623,3,1,1,1,10.569,10.569,obstacle_collision,official_time_limit,1,0,time limit 180 s,sha256:573bb0f140c51edf02fb0da7337cd5c1682bade0d5f03995574980d4deb8ee78
+8623,5,1,1,1,10.979,10.979,standstill_without_reported_collision,official_time_limit,0,0,time limit 180 s,sha256:573bb0f140c51edf02fb0da7337cd5c1682bade0d5f03995574980d4deb8ee78

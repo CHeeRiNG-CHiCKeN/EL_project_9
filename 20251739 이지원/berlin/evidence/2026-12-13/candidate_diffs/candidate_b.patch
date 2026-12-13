@@ -1,0 +1,109 @@
+--- a/eval_profile.json
++++ b/eval_profile.json
+@@ -4,8 +4,8 @@
+   "scale": 1.0,
+   "evasion": 0.55,
+   "switch_delay": 0.0,
+-  "preview_lateral_accel": 9.0,
+-  "preview_braking": 6.0,
++  "preview_lateral_accel": 7.5,
++  "preview_braking": 5.0,
+   "trailing_gap": 2.5,
+   "planner": "side_fallback",
+   "adaptive_spline": true,
+@@ -27,9 +27,9 @@
+   "narrow_passage": true,
+   "wall_margin": 0.17,
+   "rank_clearance_candidates": true,
+-  "reaction_time": 0.12,
++  "reaction_time": 0.15,
+   "front_reserve": 0.22,
+   "prediction_time": 0.035,
+-  "top_speed": 7.3,
+-  "steering_accel": 11.5
++  "top_speed": 6.0,
++  "steering_accel": 8.0
+ }
+--- a/forza_trial_spliner.py
++++ b/forza_trial_spliner.py
+@@ -39,6 +39,23 @@
+         h11 = -4*u**3+7*u**4-3*u**5
+         result = result + length*(slopes[index]*h10+slopes[index+1]*h11)
+     return result
++
++
++def anchored_maneuver(cur_s, apex_s, span, release_s, track_length):
++    """Anchor the accepted lateral maneuver at the measured car state."""
++    current = apex_s + (cur_s-apex_s+track_length/2) % track_length-track_length/2
++    front, rear = apex_s-span/2, apex_s+span/2
++    stations = [current-.2,current]
++    fractions = [None,None]
++    if front > current+.2:
++        stations.append(front)
++        fractions.append(1.)
++    if rear > stations[-1]+.1:
++        stations.append(rear)
++        fractions.append(1.)
++    stations.append(max(release_s,stations[-1]+2.))
++    fractions.append(0.)
++    return np.asarray(stations),fractions
+ 
+ 
+ def trajectory_speed_profile(xy, reference_speed, lateral_accel=5.0,
+@@ -961,15 +978,20 @@
+             # Spline spatialy for d with s as base
+             # TODO read from ros params to make consistent in case it changes
+             spline_resolution = 0.1
+-            spatial_spline = Spline(
+-                x=evasion_points[:, 0], y=evasion_points[:, 1])
++            entry_slope = float(np.clip(self.cur_vd/max(abs(self.cur_vs),.3),-.75,.75))
++            stations,fractions = anchored_maneuver(
++                self.cur_s,s_apex,obstacle_span,
++                evasion_points[-1,0],self.gb_max_s)
++            offsets = [self.cur_d-.2*entry_slope,self.cur_d]
++            offsets.extend(d_apex*value for value in fractions[2:])
++            slopes = [entry_slope,entry_slope]+[0.]*(len(stations)-2)
++            spatial_spline = lambda query: smooth_offset(stations,offsets,query,slopes)
+             evasion_s = np.arange(
+-                evasion_points[0, 0], evasion_points[-1, 0], spline_resolution)
++                stations[0], stations[-1], spline_resolution)
+             # Clipe the d to the apex distance
+-            if d_apex < 0:
+-                evasion_d = np.clip(spatial_spline(evasion_s), d_apex, 0)
+-            else:
+-                evasion_d = np.clip(spatial_spline(evasion_s), 0, d_apex)
++            evasion_d = np.clip(spatial_spline(evasion_s),
++                                min(0.,d_apex,self.cur_d),
++                                max(0.,d_apex,self.cur_d))
+ 
+             # Handle Wrapping of s
+             evasion_s = evasion_s % self.gb_max_s
+--- a/spline_side_fallback.py
++++ b/spline_side_fallback.py
+@@ -83,14 +83,6 @@
+                 span = (end - start) % self.gb_max_s
+                 local = (self.planned_obstacle - start + half_track) % self.gb_max_s - half_track
+                 self.side_committed = self.side_committed or -0.35 <= local <= span + 0.35
+-            if self.side_committed and self.committed_bounds is not None:
+-                edge_change = max(abs(obstacle.d_right - self.committed_bounds[0]),
+-                                  abs(obstacle.d_left - self.committed_bounds[1]))
+-                # A new observation can expose another face or another object.
+-                # Reconsider an old decision while lateral switching remains
+-                # allowed by the stock planner.
+-                if edge_change > 0.15 and abs(self.cur_d) < 0.20:
+-                    self.side_committed = False
+         if self.side_committed:
+             side = self.last_ot_side
+         else:
+@@ -116,7 +108,10 @@
+                 self.committed_interval = None
+         signature=tuple(sorted((o.id,round(o.d_right,1),round(o.d_left,1),o.is_static)
+                                for o in obstacles.obstacles))
+-        reconsider=(abs(self.cur_d)<.20 and signature!=getattr(self,'ranked_signature',None))
++        # Keep the accepted maneuver while passing its measured interval.
++        # Repeated small footprint updates used to flip the lane mid-turn.
++        reconsider=(self.committed_obstacle is None
++                    and signature!=getattr(self,'ranked_signature',None))
+         if getattr(self,'rank_candidates',False) and (self.committed_obstacle is None or reconsider):
+             self.ranked_signature=signature
+             if reconsider:self.committed_obstacle=self.committed_bounds=self.committed_interval=None

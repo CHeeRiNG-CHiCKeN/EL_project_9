@@ -3,6 +3,38 @@ import math
 import numpy as np
 
 
+def visibility_speed_limit(path, pose, ranges, angle_min, angle_increment,
+                           range_max, braking=4., reserve=.45, laser_offset=.27):
+    """Brake within the visible prefix of the planned path using LiDAR only."""
+    path=np.asarray(path,dtype=float)
+    pose=np.asarray(pose,dtype=float).reshape(-1)
+    ranges=np.asarray(ranges,dtype=float)
+    if (path.ndim!=2 or path.shape[1]<2 or len(pose)<3 or len(path)<3
+            or ranges.ndim!=1 or len(ranges)<3
+            or not np.isfinite(path[:,:2]).all() or not np.isfinite(pose[:3]).all()
+            or not math.isfinite(angle_min) or not math.isfinite(angle_increment)
+            or angle_increment<=0 or braking<=0):
+        return 0.
+    nearest=int(np.argmin(np.sum((path[:,:2]-pose[:2])**2,axis=1)))
+    xy=path[nearest:,:2]
+    if len(xy)<3:return 0.
+    distance=np.r_[0.,np.cumsum(np.linalg.norm(np.diff(xy,axis=0),axis=1))]
+    c,s=np.cos(pose[2]),np.sin(pose[2])
+    delta=xy-(pose[:2]+laser_offset*np.array([c,s]))
+    angle=np.arctan2(-s*delta[:,0]+c*delta[:,1],c*delta[:,0]+s*delta[:,1])
+    index=np.rint((angle-angle_min)/angle_increment).astype(int)
+    in_view=(index>=0)&(index<len(ranges))
+    observed=ranges[np.clip(index,0,len(ranges)-1)]
+    observed=np.where(np.isposinf(observed),range_max,observed)
+    visible=in_view&np.isfinite(observed)&(observed>.1)&(
+        np.linalg.norm(delta,axis=1)<=observed-.10)
+    relevant=(distance>=.5)&(distance<=8.)
+    hidden=np.flatnonzero(relevant&~visible)
+    if not len(hidden):return math.inf
+    stopping_distance=max(0.,float(distance[hidden[0]])-reserve)
+    return math.sqrt(2.*braking*stopping_distance)
+
+
 def passing_limit(objects, ego, path_sd, length, speed):
     """Brake for observed static footprints until the local path clears them."""
     if not objects or ego is None or path_sd is None or not length:

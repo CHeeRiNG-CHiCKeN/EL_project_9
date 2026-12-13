@@ -4,7 +4,7 @@
   "scale": 1.0,
   "evasion": 0.55,
   "switch_delay": 0.0,
-  "preview_lateral_accel": 9.0,
+  "preview_lateral_accel": 8.0,
   "preview_braking": 6.0,
   "trailing_gap": 2.5,
   "planner": "side_fallback",
@@ -27,9 +27,10 @@
   "narrow_passage": true,
   "wall_margin": 0.17,
   "rank_clearance_candidates": true,
-  "reaction_time": 0.12,
+  "reaction_time": 0.15,
   "front_reserve": 0.22,
   "prediction_time": 0.035,
-  "top_speed": 7.3,
-  "steering_accel": 11.5
+  "top_speed": 6.5,
+  "steering_accel": 9.0,
+  "visibility_braking": 2.5
 }

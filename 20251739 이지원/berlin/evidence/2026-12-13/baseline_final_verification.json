@@ -1,0 +1,12 @@
+{
+  "passed": true,
+  "conditions": 15,
+  "original_scores_recalculated": 15,
+  "frozen_runtime_files": 26,
+  "protected_files": 547,
+  "official_package_source_files": 5,
+  "fixed_image_and_profile": true,
+  "operator_resets": 0,
+  "completed_ten_laps": 1,
+  "no_missing_results": true
+}

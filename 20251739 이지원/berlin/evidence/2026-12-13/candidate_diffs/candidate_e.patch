@@ -1,0 +1,44 @@
+--- a/eval_profile.json
++++ b/eval_profile.json
+@@ -4,8 +4,8 @@
+   "scale": 1.0,
+   "evasion": 0.55,
+   "switch_delay": 0.0,
+-  "preview_lateral_accel": 9.0,
+-  "preview_braking": 6.0,
++  "preview_lateral_accel": 6.0,
++  "preview_braking": 4.0,
+   "trailing_gap": 2.5,
+   "planner": "side_fallback",
+   "adaptive_spline": true,
+@@ -27,9 +27,9 @@
+   "narrow_passage": true,
+   "wall_margin": 0.17,
+   "rank_clearance_candidates": true,
+-  "reaction_time": 0.12,
++  "reaction_time": 0.18,
+   "front_reserve": 0.22,
+   "prediction_time": 0.035,
+-  "top_speed": 7.3,
+-  "steering_accel": 11.5
+-}
++  "top_speed": 5.2,
++  "steering_accel": 6.0
++}
+\ No newline at end of file
+--- a/official_setting_sha256.json
++++ b/official_setting_sha256.json
+@@ -0,0 +1,12 @@
++{
++  "/home/misys/forza_ws/race_stack/stack_master/config/SIM/sim.yaml": "f5db3caf244412bd2c68f477b2ef874e2af484da51a214240002920684ad0da9",
++  "/home/misys/forza_ws/race_stack/install/stack_master/share/stack_master/config/SIM/sim.yaml": "f5db3caf244412bd2c68f477b2ef874e2af484da51a214240002920684ad0da9",
++  "/home/misys/forza_ws/race_stack/utilities/nodes/race_manager/race_manager/report.py": "273d64935afe2c6ad1cb002f59de214068450a4f9c50305c2d74eda52624cbf4",
++  "/home/misys/forza_ws/race_stack/install/race_manager/lib/python3.10/site-packages/race_manager/report.py": "273d64935afe2c6ad1cb002f59de214068450a4f9c50305c2d74eda52624cbf4",
++  "/home/misys/forza_ws/race_stack/utilities/nodes/race_manager/race_manager/scorer.py": "b265905613d0b41d1f0fdcca1b1905054c119e8cb033d0697357fd4a895eab6b",
++  "/home/misys/forza_ws/race_stack/install/race_manager/lib/python3.10/site-packages/race_manager/scorer.py": "b265905613d0b41d1f0fdcca1b1905054c119e8cb033d0697357fd4a895eab6b",
++  "/home/misys/forza_ws/race_stack/utilities/nodes/race_manager/race_manager/obstacle_spawner.py": "6208d32113d30465ed9a5deb91b3bdc8f980203840d6fde0406fc83dd397941e",
++  "/home/misys/forza_ws/race_stack/install/race_manager/lib/python3.10/site-packages/race_manager/obstacle_spawner.py": "6208d32113d30465ed9a5deb91b3bdc8f980203840d6fde0406fc83dd397941e",
++  "/home/misys/forza_ws/race_stack/utilities/nodes/race_manager/config/race_manager_params.yaml": "68523c3bd6dfa0cc82ea50d678e2c4305bca559ebf0d5b57d197eca357fcfb2e",
++  "/home/misys/forza_ws/race_stack/install/race_manager/share/race_manager/config/race_manager_params.yaml": "68523c3bd6dfa0cc82ea50d678e2c4305bca559ebf0d5b57d197eca357fcfb2e"
++}
+\ No newline at end of file

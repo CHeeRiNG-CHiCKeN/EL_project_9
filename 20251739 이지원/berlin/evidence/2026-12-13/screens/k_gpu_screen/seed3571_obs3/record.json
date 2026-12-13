@@ -1,0 +1,23 @@
+{
+  "seed": 3571,
+  "obstacles": 3,
+  "first_session_completed_laps": 1,
+  "selected_session_id": 1,
+  "selected_session_completed_laps": 1,
+  "selected_session_best_lap_s": 17.051,
+  "selected_session_mean_lap_s": 17.051,
+  "first_failure_cause": "standstill_without_reported_collision",
+  "status": "official_time_limit",
+  "collisions": 0,
+  "resets": 0,
+  "official_finished": "time limit 180 s",
+  "image_id": "sha256:573bb0f140c51edf02fb0da7337cd5c1682bade0d5f03995574980d4deb8ee78",
+  "container": "ba70a4a8e603cf6ca6495e4aec6cfc621caecc042b8f8bedea466f0abf26c1f0",
+  "session_count": 1,
+  "gui": true,
+  "profile_sha256": "9437f2ccb5dc7d7663c1a9ceabe4639e09179e96bbc2fc9aa8bd48378b40036a",
+  "network": "none",
+  "runtime_digest": "8c01526a5cbca9eb9d3b7a084eb5ee9afd5d3bc9879246e616393b6c92f9de70",
+  "requested_renderer": "wsl-d3d12",
+  "rviz_config_sha256": "f8c5312f11018dcee279d90ea8bec38dde8496a6dcab6831163c595f2640c690"
+}

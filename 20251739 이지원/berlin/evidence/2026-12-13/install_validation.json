@@ -1,0 +1,11 @@
+{
+  "runtime_files": 26,
+  "runtime_changed": [],
+  "official_targets": 10,
+  "official_changed": [],
+  "protected_files": 547,
+  "protected_changed": [],
+  "frozen_digest": "62dc7f67c63cbde2fa4a4f85b6d6a32d72fb0ead1a160a892cf3703c06e1f137",
+  "passed": true,
+  "scope": "Installer/import/hash check in fresh class container; no driving"
+}

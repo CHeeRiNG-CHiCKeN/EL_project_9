@@ -1,0 +1,106 @@
+{
+  "started_at": "2026-12-13T12:35:27",
+  "map": "berlin",
+  "waypoints_file": "/home/misys/forza_ws/race_stack/install/stack_master/../../stack_master/maps/berlin/global_waypoints.json",
+  "seed": 7919,
+  "laps_completed": 7,
+  "best_lap": 9.45,
+  "laps": [
+    {
+      "lap": 1,
+      "time": 9.45,
+      "obstacle": 0,
+      "wall": 0,
+      "total": 0,
+      "partial": false,
+      "session": 1
+    },
+    {
+      "lap": 2,
+      "time": 9.848,
+      "obstacle": 0,
+      "wall": 0,
+      "total": 0,
+      "partial": false,
+      "session": 1
+    },
+    {
+      "lap": 3,
+      "time": 11.091,
+      "obstacle": 0,
+      "wall": 0,
+      "total": 0,
+      "partial": false,
+      "session": 1
+    },
+    {
+      "lap": 4,
+      "time": 12.049,
+      "obstacle": 0,
+      "wall": 0,
+      "total": 0,
+      "partial": false,
+      "session": 1
+    },
+    {
+      "lap": 5,
+      "time": 10.901,
+      "obstacle": 0,
+      "wall": 0,
+      "total": 0,
+      "partial": false,
+      "session": 1
+    },
+    {
+      "lap": 6,
+      "time": 10.12,
+      "obstacle": 0,
+      "wall": 0,
+      "total": 0,
+      "partial": false,
+      "session": 1
+    },
+    {
+      "lap": 7,
+      "time": 10.929,
+      "obstacle": 0,
+      "wall": 0,
+      "total": 0,
+      "partial": false,
+      "session": 1
+    }
+  ],
+  "total_time": 74.388,
+  "collisions": {
+    "obstacle": 0,
+    "wall": 1,
+    "total": 1
+  },
+  "collision_events": [
+    {
+      "t": 79.309,
+      "lap": 7,
+      "kind": "wall",
+      "x": -1.031,
+      "y": -4.551
+    }
+  ],
+  "teleports": [],
+  "timing_started_epoch": 1797132948.1129205,
+  "finished": "time limit 180 s",
+  "finished_at": 180.02,
+  "stopped_at": null,
+  "time_limit_s": 180.0,
+  "session_max_laps": 10,
+  "session_restart_back_m": 3.0,
+  "sessions": [
+    {
+      "id": 1,
+      "first_lap": 1,
+      "last_lap": 7,
+      "lap_count": 7,
+      "best_lap": 9.45,
+      "ended_by": "collision"
+    }
+  ]
+}

@@ -1,0 +1,99 @@
+{
+  "autonomy_subscriptions": {
+    "tracking": [
+      "/car_state/frenet/odom",
+      "/car_state/odom",
+      "/global_waypoints",
+      "/perception/detection/raw_obstacles",
+      "/scan"
+    ],
+    "detect": [
+      "/car_state/frenet/odom",
+      "/global_waypoints",
+      "/parameter_events",
+      "/scan"
+    ],
+    "spline_planner": [
+      "/car_state/frenet/odom",
+      "/global_waypoints",
+      "/global_waypoints_scaled",
+      "/perception/obstacles"
+    ],
+    "state_machine": [
+      "/car_state/frenet/odom",
+      "/car_state/pose",
+      "/global_waypoints",
+      "/global_waypoints_scaled",
+      "/perception/obstacles",
+      "/planner/avoidance/otwpnts",
+      "/vesc/sensors/core"
+    ],
+    "particle_filter": [
+      "/clicked_point",
+      "/initialpose",
+      "/joy",
+      "/localization/motion_odom",
+      "/scan"
+    ],
+    "ekf_filter_node": [
+      "/parameter_events",
+      "/sensors/imu_velocity",
+      "/set_pose",
+      "/vesc/sensors/imu/raw"
+    ],
+    "sensor_velocity_estimator": [
+      "/pf/viz/inferred_pose",
+      "/scan",
+      "/vesc/sensors/imu/raw"
+    ],
+    "sensor_motion_odometry": [
+      "/early_fusion/odom"
+    ],
+    "sensor_state": [
+      "/early_fusion/odom",
+      "/global_waypoints",
+      "/pf/viz/inferred_pose"
+    ],
+    "controller": [
+      "/car_state/frenet/odom",
+      "/car_state/odom",
+      "/car_state/pose",
+      "/global_waypoints",
+      "/local_waypoints",
+      "/parameter_events",
+      "/perception/obstacles",
+      "/scan",
+      "/state",
+      "/vesc/sensors/imu/raw"
+    ]
+  },
+  "parameters": {
+    "sensor_state": {
+      "pose_topic": "/pf/viz/inferred_pose"
+    },
+    "particle_filter": {
+      "odometry_topic": "/localization/motion_odom"
+    },
+    "ekf_filter_node": {
+      "odom0": null,
+      "pose0": null,
+      "twist0": "/sensors/imu_velocity",
+      "imu0": "/vesc/sensors/imu/raw"
+    },
+    "controller": {
+      "mode": "PP",
+      "hybrid_assist": null,
+      "trailing_gap": 2.5
+    },
+    "spline_planner": {
+      "minimum_obstacle_size": 0.0,
+      "evasion_dist": 0.55
+    },
+    "speed_scaler": {
+      "global_limit": 1.0
+    }
+  },
+  "violations": [],
+  "passed": true,
+  "scope": "Active autonomy topic graph and selected parameters; supplied scorer/simulator excluded."
+}

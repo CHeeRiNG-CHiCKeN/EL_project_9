@@ -1,0 +1,19 @@
+{
+  "seed": 3571,
+  "obstacles": 5,
+  "first_session_completed_laps": 0,
+  "selected_session_id": null,
+  "selected_session_completed_laps": 0,
+  "selected_session_best_lap_s": null,
+  "selected_session_mean_lap_s": null,
+  "first_failure_cause": "standstill_without_reported_collision",
+  "status": "official_time_limit",
+  "collisions": 0,
+  "resets": 0,
+  "official_finished": "time limit 180 s",
+  "image_id": "sha256:573bb0f140c51edf02fb0da7337cd5c1682bade0d5f03995574980d4deb8ee78",
+  "container": "1be523c7438219b6c0b22e5d01ed5486cef2063a798dea2af5e003751a404c79",
+  "session_count": 0,
+  "profile_sha256": "ff4f281c236dbac3b1ef0b84f6d76a2ee00233d9740e35a46e8f49ba4b4c246f",
+  "network": "none"
+}

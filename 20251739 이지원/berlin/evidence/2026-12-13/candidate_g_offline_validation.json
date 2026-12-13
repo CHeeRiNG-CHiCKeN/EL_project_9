@@ -1,0 +1,45 @@
+{
+  "active_cost": 192.4483943919305,
+  "analytic_gradient_error": 0.00017579055752103568,
+  "replays": [
+    {
+      "cur_s": 18.0,
+      "elapsed_ms": 80.35837799980072,
+      "candidates": [
+        {
+          "valid_geometry": true,
+          "reason": "",
+          "side": "right",
+          "max_curvature": 1.067437025054588,
+          "steering_valid": true
+        }
+      ]
+    },
+    {
+      "cur_s": 20.0,
+      "elapsed_ms": 90.96294000028138,
+      "candidates": [
+        {
+          "valid_geometry": true,
+          "reason": "",
+          "side": "right",
+          "max_curvature": 1.059692070715365,
+          "steering_valid": true
+        }
+      ]
+    },
+    {
+      "cur_s": 21.19122003080873,
+      "elapsed_ms": 62.84370299999864,
+      "candidates": [
+        {
+          "valid_geometry": true,
+          "reason": "",
+          "side": "right",
+          "max_curvature": 1.2588221482083322,
+          "steering_valid": true
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,5 @@
+{
+  "parent": "candidate_l",
+  "change": "Within the single Spliner node, try joint observed-obstacle candidate geometry when >=2 nearby static tracks are ahead, or the baseline candidate is blocked. Preserve the current single-obstacle generator, same PP, dense footprint/wall/steering screens and bounded Cartesian curvature fit.",
+  "no_gt_or_seed_or_location_rules": true
+}

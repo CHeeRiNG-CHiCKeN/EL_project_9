@@ -1,0 +1,5 @@
+{
+  "returncode": 0,
+  "stdout": "D3D12 (Intel(R) Arc(TM) 130V GPU (16GB))\nMicrosoft Corporation\n4.2 (Compatibility Profile) Mesa 23.2.1-1ubuntu3.1~22.04.4\n",
+  "stderr": ""
+}

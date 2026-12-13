@@ -1,0 +1,6 @@
+{
+  "measured_entry_matches": "pass",
+  "future_baseline_after_fade_preserved": "pass",
+  "track_wrap_invariance": "pass",
+  "syntax": "pass"
+}
