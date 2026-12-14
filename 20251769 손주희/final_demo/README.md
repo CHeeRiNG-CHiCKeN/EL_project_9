@@ -131,7 +131,7 @@ misys:forza_full 대비 추가·수정한 것 (경로는 `/home/misys/forza_ws/r
 
 > 최종 데모 스택(`race_stack/berlin_fast`)은 손주희 담당이며, 팀 저장소(`/home/misys/forza_ws/EL_project_9_juhee`)의
 > `juhee/berlin-racing-stack` 브랜치 `20251769 손주희/` 폴더에 같은 기록이 있다.
-> 다른 팀원 항목은 팀 저장소 `main` 브랜치의 개인 폴더이며, 커밋 기록으로 작성한 초안이다(**팀원 확인 필요**).
+> 다른 팀원 항목은 팀 저장소 `main` 브랜치의 개인 폴더이며, 커밋 기록으로 정리하고 팀원 확인을 받았다. 커밋 계정 GCB0802는 신윤수 본인 계정이다.
 > 이 컨테이너에 체크아웃된 브랜치는 juhee 쪽이므로, main의 파일은 `git -C /home/misys/forza_ws/EL_project_9_juhee show origin/main:<경로>` 로 본다.
 > 한 파일을 여러 명이 수정한 경우 함수 위에 "abc 함수는 홍길동 담당" 주석을 단다.
 
@@ -148,9 +148,9 @@ misys:forza_full 대비 추가·수정한 것 (경로는 `/home/misys/forza_ws/r
 | `race_stack/stack_master/maps/berlin/*` | 손주희 | 지도·레이스라인 |
 | `race_stack/berlin_racer/` | 손주희 | **최종 미포함** (초기 Pure Pursuit 시도) |
 | `race_stack/race_result/berlin_mppi/preflight/*.py` | 손주희 | **최종 미포함** (오프라인 진단·튜닝 실험, `DIAGNOSTIC_ONLY.md` 참고) |
-| `20251717 문준석/berlin_bench/run_berlin_benchmark.py`, `berlin_bench/results.csv`, `20251717 문준석/README.md` (팀 저장소 main) | 문준석 | **최종 미포함** (Berlin shield_mppi CPU 벤치마크 러너와 결과). 팀원 확인 필요 |
-| `20251739 이지원/berlin_v9/` — `runtime/*.py`(파티클 필터 위치 추정, Pure Pursuit·Spliner 주행, 속도 스케일러 등), `native_overlay/`, `packaging/`, `evidence/` (팀 저장소 main) | 이지원 | **최종 미포함** (Forza 기반 Berlin V9 스택과 15조건 검증 결과). 이전 판 `20251739 이지원/berlin/`(main에서 삭제됨), 브랜치 `jiwon/berlin-pp-spliner` 포함. 팀원 확인 필요 |
-| `20233095신윤수/code/` — `spline_planner.py`, `drive_mux.py`, `controller_manager_cpp.cpp`, `tln_mux_launch.xml`, `CHANGES.md`, `results/*.png` (팀 저장소 main, 브랜치 `20233095-신윤수`) | 신윤수 | **최종 미포함** (Forza Spliner·제어기 수정 시도와 결과 그림). 커밋 계정 GCB0802가 신윤수 본인 계정인지 확인 못 함. 팀원 확인 필요 |
+| `20251717 문준석/berlin_bench/run_berlin_benchmark.py`, `berlin_bench/results.csv`, `20251717 문준석/README.md` (팀 저장소 main) | 문준석 | **최종 미포함** (Berlin shield_mppi CPU 벤치마크 러너와 결과) |
+| `20251739 이지원/berlin_v9/` — `runtime/*.py`(파티클 필터 위치 추정, Pure Pursuit·Spliner 주행, 속도 스케일러 등), `native_overlay/`, `packaging/`, `evidence/` (팀 저장소 main) | 이지원 | **최종 미포함** (Forza 기반 Berlin V9 스택과 15조건 검증 결과). 이전 판 `20251739 이지원/berlin/`(main에서 삭제됨), 브랜치 `jiwon/berlin-pp-spliner` 포함 |
+| `20233095신윤수/code/` — `spline_planner.py`, `drive_mux.py`, `controller_manager_cpp.cpp`, `tln_mux_launch.xml`, `CHANGES.md`, `results/*.png` (팀 저장소 main, 브랜치 `20233095-신윤수`) | 신윤수 | **최종 미포함** (Forza Spliner·제어기 수정 시도와 결과 그림). 커밋 계정 GCB0802(신윤수 본인) |
 
 커밋 기록: `/home/misys/git_commit_history.txt` (`/home/misys/forza_ws/EL_project_9_juhee` 의 모든 브랜치, `git log --stat --all`)
 
