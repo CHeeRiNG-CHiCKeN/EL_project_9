@@ -44,24 +44,52 @@ def evaluate(args):
         processes.append(process)
         return process
 
+    def wait_for(name, process, marker, seconds, what):
+        for _ in range(int(seconds / 0.25)):
+            if process.poll() is not None:
+                raise RuntimeError(f'{name} exited before {what}')
+            if marker in (directory / f'{name}.log').read_text():
+                return
+            time.sleep(0.25)
+        raise RuntimeError(f'{name} did not report {what} within {seconds:.0f} seconds')
+
     try:
+        launched = []
+        sequenced = args.stack == 'berlin_fast'
+        if sequenced:
+            # 1) simulator first, so the bridge is already subscribed to
+            #    /sim/obstacles when the spawner places the first layout.
+            sim_args = ['ros2', 'launch', 'berlin_fast', 'sim.launch.py']
+            if args.rviz:
+                sim_args.append('rviz:=true')
+            sim = start('sim', sim_args)
+            launched.append(sim)
+            wait_for('sim', sim, 'Using simulator map', 60, 'map load')
+            # The bridge creates /sim/obstacles after gym.make; its first /scan
+            # means the constructor has finished.
+            with (directory / 'sim_ready.log').open('w') as log:
+                ready = subprocess.run(['timeout', '60', 'ros2', 'topic', 'echo', '/scan', '--once',
+                                        '--no-daemon', '--field', 'header.stamp'],
+                                       stdout=log, stderr=subprocess.STDOUT, env=env)
+            if ready.returncode != 0:
+                raise RuntimeError('simulator published no /scan within 60 seconds')
+
+        # 2) race manager (obstacle spawner + scorer)
         manager = start('manager', [
             'ros2', 'launch', 'race_manager', 'race_manager_launch.xml', 'map_name:=berlin',
             f'seed:={args.seed}', f'num_obstacles:={args.obstacles}', f'plot:={str(args.plot).lower()}',
             f'log_dir:={scores}',
         ], cwd=directory)
-        for _ in range(300):
-            if manager.poll() is not None:
-                raise RuntimeError('Race manager exited before placement')
-            if 'lap 0 [' in (directory / 'manager.log').read_text():
-                break
-            time.sleep(0.25)
-        else:
-            raise RuntimeError('Race manager did not report initial placement within 75 seconds')
+        launched.append(manager)
+        wait_for('manager', manager, 'lap 0 [', 75, 'initial placement')
 
-        stack_args = ['ros2', 'launch', args.stack, 'berlin.launch.py']
-        if args.rviz:
-            stack_args.append('rviz:=true')
+        if sequenced:
+            stack_args = ['ros2', 'launch', 'berlin_fast', 'racer.launch.py']
+        else:
+            stack_args = ['ros2', 'launch', args.stack, 'berlin.launch.py']
+            if args.rviz:
+                stack_args.append('rviz:=true')
+        # 3) racer
         if args.profile == 'sprint':
             stack_args.append('profile:=sprint')
         if args.controller:
@@ -71,13 +99,14 @@ def evaluate(args):
             if value is not None:
                 stack_args.append(f'{key}:={value}')
         stack = start('stack', stack_args)
+        launched.append(stack)
         startup_deadline = time.monotonic() + 90
         deadline = None
         graph_at = None
         graph_pending = True
         reason = None
         while reason is None:
-            if any(p.poll() is not None for p in (manager, stack)):
+            if any(p.poll() is not None for p in launched):
                 reason = 'launch exited'
                 break
             if graph_pending and graph_at is not None and time.monotonic() >= graph_at:
