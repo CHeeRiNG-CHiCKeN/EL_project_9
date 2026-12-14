@@ -90,8 +90,8 @@ def evaluate(args):
             if args.rviz:
                 stack_args.append('rviz:=true')
         # 3) racer
-        if args.profile == 'sprint':
-            stack_args.append('profile:=sprint')
+        if sequenced:
+            stack_args.append(f'profile:={args.profile}')
         if args.controller:
             stack_args.append(f'controller:={args.controller}')
         for key in ('open_speed', 'open_lateral_accel', 'open_brake'):
@@ -166,7 +166,8 @@ if __name__ == '__main__':
     parser.add_argument("--stack", choices=("berlin_fast", "berlin_racer"), default="berlin_fast")
     parser.add_argument("--plot", action="store_true")
     parser.add_argument('--rviz', action='store_true')
-    parser.add_argument('--profile', choices=('stable', 'sprint'), default='stable')
+    parser.add_argument('--profile', choices=('stable', 'sprint'),
+                        help='berlin_fast only; default sprint')
     parser.add_argument('--controller', choices=('mppi', 'pure_pursuit'))
     parser.add_argument('--open-speed', type=float)
     parser.add_argument('--open-lateral-accel', type=float)
@@ -175,6 +176,8 @@ if __name__ == '__main__':
     if args.stack != 'berlin_fast' and any(value is not None for value in (
             args.controller, args.open_speed, args.open_lateral_accel, args.open_brake)):
         parser.error('Controller selection and open-track tuning require berlin_fast')
+    if args.profile is None:
+        args.profile = 'sprint' if args.stack == 'berlin_fast' and args.controller != 'pure_pursuit' else 'stable'
     if args.profile == 'sprint' and (args.stack != 'berlin_fast' or args.controller == 'pure_pursuit'):
         parser.error('Sprint requires berlin_fast with MPPI')
     evaluate(args)

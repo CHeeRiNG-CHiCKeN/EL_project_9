@@ -42,7 +42,7 @@ def configure(context):
 def generate_launch_description():
     return LaunchDescription([
         DeclareLaunchArgument('map_name', default_value='berlin'),
-        DeclareLaunchArgument('profile', default_value='stable', choices=['stable', 'sprint']),
+        DeclareLaunchArgument('profile', default_value='sprint', choices=['stable', 'sprint']),
         DeclareLaunchArgument('controller', default_value='mppi'),
         DeclareLaunchArgument('open_speed', default_value=''),
         DeclareLaunchArgument('open_lateral_accel', default_value=''),

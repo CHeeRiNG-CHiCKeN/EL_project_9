@@ -448,8 +448,8 @@ class Racer(Node):
             ('map_file', ''), ('route_file', ''), ('initial_pose', [0., 0., 0.]),
             ('scan_topic', '/scan'), ('drive_topic', '/drive'), ('laser_offset', 0.27),
             ('wheelbase', 0.33), ('rear_axle', 0.17145), ('width', 0.2032), ('length', 0.58),
-            ('controller', 'mppi'), ('profile', 'stable'),
-            ('open_speed', 9.8), ('open_lateral_accel', 9.0), ('open_brake', 7.0),
+            ('controller', 'mppi'), ('profile', 'sprint'),
+            ('open_speed', 7.05), ('open_lateral_accel', 14.2), ('open_brake', 8.6),
         ])
         param = lambda name: self.get_parameter(name).value
         controller = param('controller')
