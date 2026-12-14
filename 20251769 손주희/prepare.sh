@@ -18,3 +18,8 @@ for dir in berlin_fast berlin_racer stack_master/maps/berlin; do
     if [[ ! -e "$dir" ]]; then cp -R "$src/$dir" "$dir"; fi
 done
 colcon build --packages-select stack_master race_manager berlin_racer berlin_fast
+echo
+echo "Done. Start in this order (each terminal: source /opt/ros/humble/setup.bash && source install/local_setup.bash):"
+echo "  1) ros2 launch berlin_fast sim.launch.py rviz:=true"
+echo "  2) ros2 launch race_manager race_manager_launch.xml map_name:=berlin seed:=<seed> num_obstacles:=<1|3|5> plot:=true"
+echo "  3) ros2 launch berlin_fast racer.launch.py"

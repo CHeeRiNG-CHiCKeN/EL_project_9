@@ -7,19 +7,19 @@ pose and speed from `/scan` and the static map. Its only actuator interface is
 
 ## Speed profiles
 
-The default `stable` profile keeps the original controller. For the experimental
-Berlin simulation profile, use MPPI and select sprint in terminal 2 after
-building and sourcing the workspace as described below.
+The default profile is `sprint` with the MPPI controller (final submission
+setting). The slower `stable` profile is kept for comparison only:
 
 ```bash
-ros2 launch berlin_fast berlin.launch.py profile:=sprint
+ros2 launch berlin_fast racer.launch.py                  # sprint (default)
+ros2 launch berlin_fast racer.launch.py profile:=stable  # comparison only
 ```
 
 For a standalone evaluation with the manager included, use a fresh output
 directory and a free ROS domain.
 
 ```bash
-python3 berlin_fast/tools/evaluate.py 5 3571 race_result/sprint_3571_5 --profile sprint --domain 90
+python3 berlin_fast/tools/evaluate.py 5 3571 race_result/sprint_3571_5 --domain 90
 ```
 
 Sprint plans braking from the curvature and free width ahead. It looks for
@@ -42,19 +42,40 @@ export ROS_DOMAIN_ID=90 ROS_LOCALHOST_ONLY=1 OPENBLAS_NUM_THREADS=1
 export ROS_HOME=/tmp/berlin_fast_ros
 ```
 
-Start the race manager in terminal 1. Wait for its initial obstacle placement
-message, then start the racer in terminal 2. The RViz command is optional.
+Launch order matters: **simulator → race manager → racer**. The unmodified
+Gym bridge only takes obstacles from `/sim/obstacles` messages it receives
+while running, so it must be up before the spawner places the first layout.
+
+1. Terminal 1: start the simulator (Gym bridge, map server; `rviz:=true` optional).
+   Wait for `Using simulator map` and a few seconds more.
+2. Terminal 2: start the race manager. Wait for `lap 0 [...]: N obstacles`.
+3. Terminal 3: start the racer.
 
 ```bash
 # Terminal 1
-ros2 launch race_manager race_manager_launch.xml map_name:=berlin seed:=2026 num_obstacles:=5 plot:=true
+ros2 launch berlin_fast sim.launch.py rviz:=true
 
 # Terminal 2
-ros2 launch berlin_fast berlin.launch.py
+ros2 launch race_manager race_manager_launch.xml map_name:=berlin seed:=2026 num_obstacles:=5 plot:=true
 
 # Terminal 3
-rviz2 -d "$PWD/berlin_fast/config/berlin.rviz"
+ros2 launch berlin_fast racer.launch.py
 ```
+
+### First-lap obstacle check (diagnostic only)
+
+`evaluate.py` also runs `tools/obstacle_check.py` during lap 0→1 and writes
+`obstacle_check.json` in the log directory: `PASS` means every obstacle the car
+passed returned LiDAR hits in `/scan`, i.e. the simulator really contains
+them; `FAIL` means an obstacle was in view within 4 m with no hits. It can be
+run by hand in a 4th terminal before starting the racer:
+
+```bash
+python3 berlin_fast/tools/obstacle_check.py /tmp/obstacle_check.json
+```
+
+It projects the scan with the ground-truth pose, so it is a diagnostic tool
+only and never feeds the racer.
 
 To record an isolated run, use a fresh log directory. The helper shuts down the
 processes at the first collision, one complete clean session, or the scorer's
@@ -78,6 +99,24 @@ python3 berlin_fast/tools/summarize.py race_result/berlin_fast/replay_2026
 Pass `--stack berlin_racer` to compare the preserved stack. The same helper
 supports obstacle counts 1 and 3. The manager's placement messages and scorer's
 JSON provide the lap records for each run.
+
+## Restart after a collision (/initialpose)
+
+After a collision the car stays stopped. Per the rules, move it at least 3 m
+back along the track with RViz **2D Pose Estimate** (publishes `/initialpose`,
+`geometry_msgs/PoseWithCovarianceStamped`). The simulator moves the car there,
+and the racer receives the same message: it resets its scan localization to
+that pose (matching within 1 m / 0.5 rad of the click), clears velocity, MPPI
+warm start, previous lattice path and obstacle buffer, waits 1 s and drives on.
+Scans taken before the move are dropped. No ground-truth topic is used.
+The same works if the racer ever stops with `localization unavailable`.
+
+`tools/send_restart.py` is a TEST ONLY helper that plays the operator in an
+automated run (it uses ground truth to pick a race-line pose 3 m back):
+
+```bash
+ROS_DOMAIN_ID=90 ROS_LOCALHOST_ONLY=1 python3 berlin_fast/tools/send_restart.py --after-lap 2 --delay 5
+```
 
 ## Controller
 
@@ -125,7 +164,7 @@ track panel. Live obstacle boxes and labels appear in RViz under
 ROS domain as the race manager. The Berlin view opens centered on the map.
 
 ```bash
-ros2 launch berlin_fast berlin.launch.py rviz:=true
+ros2 launch berlin_fast sim.launch.py rviz:=true
 # Or open both viewers with the evaluation helper.
 python3 berlin_fast/tools/evaluate.py 5 2026 race_result/berlin_fast/with_viewers --domain 90 --plot --rviz
 ```
@@ -135,6 +174,12 @@ and `--open-brake` for the full run. These correspond to the speed ceiling,
 lateral acceleration bound, and braking bound used in the speed profile.
 
 ## Preflight checks
+
+> **진단용, 주행에 미사용.** `race_result/berlin_mppi/preflight/` 의
+> `exit_check.py`, `dry_run.py` 는 Gym을 직접 띄워 자기 프로세스 안에서만
+> `RaceCar.static_obstacles` 를 채우는 오프라인 진단 스크립트입니다. 레이스
+> 스택과 평가 실행에서는 쓰지 않으며 제출 스택에 포함되지 않습니다
+> (`race_result/` 는 git 제외 대상). `tools/obstacle_check.py` 도 진단 전용입니다.
 
 Run from the workspace root after sourcing ROS and the workspace.
 
@@ -158,7 +203,7 @@ wall time, so fixed-step Gym results cannot establish a scored lap time.
 On Linux with taskset and multiple allowed CPUs, the launch file pins only
 the Gym bridge process to the last allowed logical CPU. The controller and
 scorer keep the inherited CPU mask. To compare with unrestricted scheduling,
-run `ros2 launch berlin_fast berlin.launch.py pin_bridge:=false`. On systems
+run `ros2 launch berlin_fast sim.launch.py pin_bridge:=false`. On systems
 without taskset or CPU affinity support, launch uses the inherited mask.
 This option leaves the simulator integration step and the scoring clock unchanged.
 
