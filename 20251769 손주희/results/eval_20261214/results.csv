@@ -1,0 +1,31 @@
+profile,seed,obstacles,laps,best_lap_s,avg_lap_s,session_complete,collisions_obstacle,collisions_wall,first_collision,end_reason,scorer_finished,obstacle_check,scorer_json
+stable,6259,1,10,12.927,13.5134,True,0,0,,clean session completed,,PASS,scorer/stable/6259_1.json
+stable,6259,3,10,13.164,14.0691,True,0,0,,clean session completed,,PASS,scorer/stable/6259_3.json
+stable,6259,5,10,13.18,14.8517,True,0,0,,clean session completed,,PASS,scorer/stable/6259_5.json
+stable,7919,1,10,12.893,13.4912,True,0,0,,clean session completed,,PASS,scorer/stable/7919_1.json
+stable,7919,3,10,13.133,13.9561,True,0,0,,clean session completed,,PASS,scorer/stable/7919_3.json
+stable,7919,5,10,13.34,14.4547,True,0,0,,clean session completed,,PASS,scorer/stable/7919_5.json
+stable,3571,1,10,12.91,13.4341,True,0,0,,clean session completed,,PASS,scorer/stable/3571_1.json
+stable,3571,3,10,13.479,14.1324,True,0,0,,clean session completed,,PASS,scorer/stable/3571_3.json
+stable,3571,5,10,13.918,14.6999,True,0,0,,clean session completed,,PASS,scorer/stable/3571_5.json
+stable,5179,1,10,12.87,13.4556,True,0,0,,clean session completed,,PASS,scorer/stable/5179_1.json
+stable,5179,3,10,13.409,14.1587,True,0,0,,clean session completed,,PASS,scorer/stable/5179_3.json
+stable,5179,5,10,13.549,14.7394,True,0,0,,clean session completed,,PASS,scorer/stable/5179_5.json
+stable,8623,1,10,13.117,13.6299,True,0,0,,clean session completed,,PASS,scorer/stable/8623_1.json
+stable,8623,3,10,12.863,14.1684,True,0,0,,clean session completed,,PASS,scorer/stable/8623_3.json
+stable,8623,5,10,13.889,15.0125,True,0,0,,clean session completed,,PASS,scorer/stable/8623_5.json
+sprint,6259,1,10,11.12,11.4138,True,0,0,,clean session completed,,PASS,scorer/sprint/6259_1.json
+sprint,6259,3,10,11.17,11.8134,True,0,0,,clean session completed,,PASS,scorer/sprint/6259_3.json
+sprint,6259,5,10,11.24,12.4373,True,0,0,,clean session completed,,PASS,scorer/sprint/6259_5.json
+sprint,7919,1,10,11.184,11.5814,True,0,0,,clean session completed,,PASS,scorer/sprint/7919_1.json
+sprint,7919,3,10,11.268,12.0335,True,0,0,,clean session completed,,PASS,scorer/sprint/7919_3.json
+sprint,7919,5,10,11.269,12.2587,True,0,0,,clean session completed,,PASS,scorer/sprint/7919_5.json
+sprint,3571,1,10,11.07,11.3301,True,0,0,,clean session completed,,PASS,scorer/sprint/3571_1.json
+sprint,3571,3,10,11.37,11.8056,True,0,0,,clean session completed,,PASS,scorer/sprint/3571_3.json
+sprint,3571,5,2,12.069,12.2695,False,0,0,,time limit 180 s,time limit 180 s,PASS,scorer/sprint/3571_5.json
+sprint,5179,1,10,11.1,11.6098,True,0,0,,clean session completed,,PASS,scorer/sprint/5179_1.json
+sprint,5179,3,10,11.21,11.9606,True,0,0,,clean session completed,,PASS,scorer/sprint/5179_3.json
+sprint,5179,5,10,11.379,12.2329,True,0,0,,clean session completed,,PASS,scorer/sprint/5179_5.json
+sprint,8623,1,10,11.17,11.7706,True,0,0,,clean session completed,,PASS,scorer/sprint/8623_1.json
+sprint,8623,3,10,11.23,12.3595,True,0,0,,clean session completed,,PASS,scorer/sprint/8623_3.json
+sprint,8623,5,10,11.72,12.6435,True,0,0,,clean session completed,,PASS,scorer/sprint/8623_5.json
