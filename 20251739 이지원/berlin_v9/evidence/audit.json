@@ -1,0 +1,333 @@
+{
+  "runtime": "a751b52d8d110a60ea1a5a6a730fd81e8213b54fd607e68ae882629881ddaff2",
+  "native": "d277527b45ca787a7039326b7f9688f5ab413210ed8f62736b4421264172fdb1",
+  "image": "sha256:573bb0f140c51edf02fb0da7337cd5c1682bade0d5f03995574980d4deb8ee78",
+  "runs": {
+    "seed6259_obs1": {
+      "nodes": {
+        "rviz2": true,
+        "report": true,
+        "scorer": true,
+        "controller_manager_cpp": true
+      },
+      "lap_times": [
+        13.988,
+        14.053,
+        14.579,
+        13.009,
+        14.361,
+        14.027,
+        13.933,
+        14.672,
+        14.465,
+        13.099
+      ],
+      "monitor": null,
+      "status": "ten_laps_in_one_session"
+    },
+    "seed6259_obs3": {
+      "nodes": {
+        "rviz2": true,
+        "report": true,
+        "scorer": true,
+        "controller_manager_cpp": true
+      },
+      "lap_times": [
+        16.675,
+        16.365,
+        16.793
+      ],
+      "monitor": {
+        "cause": "wall_collision",
+        "official_t": 56.52
+      },
+      "status": "official_time_limit"
+    },
+    "seed6259_obs5": {
+      "nodes": {
+        "rviz2": true,
+        "report": true,
+        "scorer": true,
+        "controller_manager_cpp": true
+      },
+      "lap_times": [
+        21.085,
+        16.08,
+        18.446
+      ],
+      "monitor": {
+        "cause": "localization_stream_lost",
+        "monitor_elapsed": 2.0114569769998525
+      },
+      "status": "official_time_limit"
+    },
+    "seed7919_obs1": {
+      "nodes": {
+        "rviz2": true,
+        "report": true,
+        "scorer": true,
+        "controller_manager_cpp": true
+      },
+      "lap_times": [
+        12.479,
+        13.67,
+        13.999,
+        14.614,
+        13.508,
+        13.658,
+        13.612,
+        13.76,
+        14.749,
+        14.344
+      ],
+      "monitor": null,
+      "status": "ten_laps_in_one_session"
+    },
+    "seed7919_obs3": {
+      "nodes": {
+        "rviz2": true,
+        "report": true,
+        "scorer": true,
+        "controller_manager_cpp": true
+      },
+      "lap_times": [
+        14.05,
+        16.091,
+        15.471,
+        17.548,
+        16.743,
+        16.577,
+        17.683,
+        15.308,
+        16.559,
+        13.591
+      ],
+      "monitor": null,
+      "status": "ten_laps_in_one_session"
+    },
+    "seed7919_obs5": {
+      "nodes": {
+        "rviz2": true,
+        "report": true,
+        "scorer": true,
+        "controller_manager_cpp": true
+      },
+      "lap_times": [
+        15.136,
+        18.844,
+        15.835,
+        19.98,
+        17.754,
+        16.591,
+        17.475,
+        17.521,
+        20.295,
+        16.679
+      ],
+      "monitor": null,
+      "status": "ten_laps_in_one_session"
+    },
+    "seed3571_obs1": {
+      "nodes": {
+        "rviz2": true,
+        "report": true,
+        "scorer": true,
+        "controller_manager_cpp": true
+      },
+      "lap_times": [
+        15.11,
+        15.12,
+        15.033,
+        13.949,
+        14.287,
+        14.243,
+        14.998,
+        14.46,
+        15.15,
+        15.453
+      ],
+      "monitor": null,
+      "status": "ten_laps_in_one_session"
+    },
+    "seed3571_obs3": {
+      "nodes": {
+        "rviz2": true,
+        "report": true,
+        "scorer": true,
+        "controller_manager_cpp": true
+      },
+      "lap_times": [
+        19.839,
+        17.157,
+        18.474,
+        14.049,
+        17.754,
+        16.68,
+        17.246,
+        15.79,
+        16.733,
+        17.171
+      ],
+      "monitor": null,
+      "status": "ten_laps_in_one_session"
+    },
+    "seed3571_obs5": {
+      "nodes": {
+        "rviz2": true,
+        "report": true,
+        "scorer": true,
+        "controller_manager_cpp": true
+      },
+      "lap_times": [
+        20.128,
+        15.682,
+        19.24,
+        16.779,
+        19.012,
+        18.081,
+        18.461,
+        18.114,
+        19.419
+      ],
+      "monitor": {
+        "cause": "time_limit"
+      },
+      "status": "official_time_limit"
+    },
+    "seed5179_obs1": {
+      "nodes": {
+        "rviz2": true,
+        "report": true,
+        "scorer": true,
+        "controller_manager_cpp": true
+      },
+      "lap_times": [
+        12.388,
+        14.034,
+        13.946,
+        15.419,
+        12.211,
+        12.202,
+        14.971,
+        14.816,
+        13.612,
+        12.474
+      ],
+      "monitor": null,
+      "status": "ten_laps_in_one_session"
+    },
+    "seed5179_obs3": {
+      "nodes": {
+        "rviz2": true,
+        "report": true,
+        "scorer": true,
+        "controller_manager_cpp": true
+      },
+      "lap_times": [
+        14.672,
+        15.869,
+        19.188,
+        17.08,
+        14.36,
+        15.674,
+        19.445,
+        16.351,
+        15.111,
+        14.757
+      ],
+      "monitor": {
+        "cause": "localization_stream_lost",
+        "monitor_elapsed": 2.0116749570001957
+      },
+      "status": "ten_laps_in_one_session"
+    },
+    "seed5179_obs5": {
+      "nodes": {
+        "rviz2": true,
+        "report": true,
+        "scorer": true,
+        "controller_manager_cpp": true
+      },
+      "lap_times": [
+        17.39,
+        15.859,
+        18.05,
+        18.389,
+        17.801,
+        17.959,
+        18.3,
+        16.333,
+        16.607,
+        16.51
+      ],
+      "monitor": null,
+      "status": "ten_laps_in_one_session"
+    },
+    "seed8623_obs1": {
+      "nodes": {
+        "rviz2": true,
+        "report": true,
+        "scorer": true,
+        "controller_manager_cpp": true
+      },
+      "lap_times": [
+        14.86,
+        14.577,
+        13.092,
+        18.769,
+        14.169,
+        15.382
+      ],
+      "monitor": {
+        "cause": "obstacle_collision",
+        "official_t": 97.782
+      },
+      "status": "official_time_limit"
+    },
+    "seed8623_obs3": {
+      "nodes": {
+        "rviz2": true,
+        "report": true,
+        "scorer": true,
+        "controller_manager_cpp": true
+      },
+      "lap_times": [
+        16.885,
+        17.278,
+        15.577,
+        23.353,
+        18.869,
+        19.539,
+        15.5,
+        17.609,
+        15.562,
+        16.952
+      ],
+      "monitor": null,
+      "status": "ten_laps_in_one_session"
+    },
+    "seed8623_obs5": {
+      "nodes": {
+        "rviz2": true,
+        "report": true,
+        "scorer": true,
+        "controller_manager_cpp": true
+      },
+      "lap_times": [
+        16.871,
+        18.019,
+        15.335,
+        22.215,
+        20.41,
+        19.871,
+        17.301,
+        18.31,
+        17.023
+      ],
+      "monitor": {
+        "cause": "time_limit"
+      },
+      "status": "official_time_limit"
+    }
+  }
+}

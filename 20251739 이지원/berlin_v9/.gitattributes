@@ -1,0 +1,5 @@
+* text eol=lf
+/runtime/** -text -whitespace
+/native_overlay/** -text -whitespace
+/packaging/** -text -whitespace
+/berlin_overview.rviz -text -whitespace

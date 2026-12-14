@@ -1,0 +1,13 @@
+{
+  "map": "berlin",
+  "pose_source": "pf",
+  "planner": "yunsu_full",
+  "scale": 0.7,
+  "racecar_version": "NUC2",
+  "duration": 180,
+  "max_laps": 10,
+  "velocity_source": "scan_imu",
+  "controller": "native_cpp_pp_reactive",
+  "tln_mux": true,
+  "manual_resets": false
+}
