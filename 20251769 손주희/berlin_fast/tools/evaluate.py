@@ -84,6 +84,10 @@ def evaluate(args):
         wait_for('manager', manager, 'lap 0 [', 75, 'initial placement')
 
         if sequenced:
+            # Diagnostic only: verifies on lap 1 that the obstacles show up in /scan.
+            start('obstacle_check', ['python3', str(Path(__file__).resolve().parent / 'obstacle_check.py'),
+                                     str(directory / 'obstacle_check.json')])
+            time.sleep(1.5)  # at least one spawner republish before the car moves
             stack_args = ['ros2', 'launch', 'berlin_fast', 'racer.launch.py']
         else:
             stack_args = ['ros2', 'launch', args.stack, 'berlin.launch.py']
@@ -155,6 +159,9 @@ def evaluate(args):
             except subprocess.TimeoutExpired:
                 os.killpg(process.pid, signal.SIGKILL)
                 process.wait()
+        check = directory / 'obstacle_check.json'
+        if check.exists():
+            print(f'{directory}: obstacle check {json.loads(check.read_text())["result"]}', flush=True)
 
 
 if __name__ == '__main__':
