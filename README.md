@@ -7,7 +7,7 @@ ForzaETH 기반 레이스 스택 제출용 레포입니다. (발표 자료는 �
 | 이름 | 학번 | GitHub / git author |
 |------|------|---------------------|
 | 손주희 | 20251769 | CHeeRiNG-CHiCKeN / 손주희 · corel2529@gmail.com |
-| 문준석 | 20251717 | |
+| 문준석 | 20251717 | junseok-dubu / junseok moon · junseogmun18@gmail.com |
 | 이지원 | 20251739 | ljw074178 / 이지원 · ljw074178@naver.com |
 | 신윤수 | 20233095 | GCB0802 / 신윤수 · gimpocityboy@gmail.com |
 
@@ -38,8 +38,9 @@ ForzaETH 기반 레이스 스택 제출용 레포입니다. (발표 자료는 �
 | 날짜 | 이름 | 주요 파일 | 한줄 요약 |
 |------|------|-----------|-----------|
 | 2026-12-09 | 이지원 | `20251739 이지원/` | 베를린 PP·Spliner 개발 후보 통합, 재설치 절차와 동일 설정의 장애물 1·3·5개 시험 결과 정리 |
-| | | | |
-| | | | |
+| 2026-12-13 | 신윤수 | `20233095신윤수/` (팀 저장소 main 브랜치) | 다중 장애물 Spliner 확장(`spline_planner.py`), PP 라이다 반발 조향(`controller_manager_cpp.cpp`), drive_mux·TLN 전환 로직(`drive_mux.py`, `tln_mux_launch.xml`) 구현 및 9회 검증 |
+| 2026-12-13 | 문준석 | `20251717 문준석/berlin_bench/run_berlin_benchmark.py` | 시드 6259·7919·3571·5179·8623 × 장애물 1·3·5개, 180초·최대 10랩, 충돌 시 `/initialpose` 자동 재발행으로 세션을 이어가는 벤치마크 매트릭스 러너 작성. 이 5시드×3조건 매트릭스와 자동 재출발 평가 방식은 최종 자체 평가(팀 저장소 `juhee/berlin-racing-stack` 브랜치의 `evaluate.py`/`sessions.py`/`summarize.py`, 15조건 구조)에 그대로 쓰였음. 이 커밋에 포함된 `f1tenth_shield_mppi` 스택 자체와 그 결과 수치는 최종 미포함 |
+| 2026-12-13 | 손주희 | `20251769 손주희/` (팀 저장소 juhee/berlin-racing-stack 브랜치) | Berlin LiDAR 스캔 정합 위치 추정(`ScanLocalization`) + 격자 경로(`LatticePlanner`) + 잔차 MPPI(`ResidualMPPI`)로 전체 레이스 주행, 세션 평가와 오프라인 실행 절차 정리 |
 | | | | |
 
 ### 제출용 git 히스토리 뽑기
@@ -55,7 +56,14 @@ git log --stat --author="신윤수"
 
 ## 실행
 
-베를린 PP·Spliner 개발 후보의 이미지 빌드, RViz 및 race manager 실행 명령, 시드별 실험 결과는 [이지원 작업 기록 및 실행 안내](20251739%20이지원/README.md)에 있습니다.
+**최종 제출 스택**: 플래너 1개(LatticePlanner) + 제어기 1개(Residual MPPI)로 전체 레이스를 주행합니다. 실행 안내는 팀 저장소 `juhee/berlin-racing-stack` 브랜치의 `20251769 손주희/README.md`에 있습니다.
+최종 자체 평가에 쓰인 5시드×장애물 1·3·5개 매트릭스와 충돌 시 자동 재출발 방식은 벤치마크 러너(`20251717 문준석/berlin_bench/run_berlin_benchmark.py`)의 평가 구조를 그대로 따릅니다.
+
+아래는 최종 스택에는 포함되지 않은 개발 후보 기록입니다.
+
+- 베를린 PP·Spliner 개발 후보: [작업 기록 및 실행 안내](20251739%20이지원/README.md)
+- 다중 장애물 Spliner + drive_mux·TLN 전환 후보: 팀 저장소 main 브랜치 `20233095신윤수/README.md`
+- Berlin shield_mppi CPU 벤치마크 스택과 결과: `20251717 문준석/README.md`
 
 ## 디렉터리 (참고용, 담당 구역 아님)
 
