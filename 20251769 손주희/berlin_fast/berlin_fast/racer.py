@@ -6,7 +6,7 @@ from pathlib import Path
 from time import monotonic
 
 from ackermann_msgs.msg import AckermannDriveStamped
-from geometry_msgs.msg import PoseStamped
+from geometry_msgs.msg import PoseStamped, PoseWithCovarianceStamped
 from nav_msgs.msg import Path as PathMessage
 import numpy as np
 from PIL import Image
@@ -172,6 +172,9 @@ class ScanLocalization:
         self.velocity = np.zeros(3)
         self.stamp = None
         self.last_recovery = -np.inf
+        # Set by reset(): the next scan is matched around an operator-given
+        # pose (RViz 2D Pose Estimate), which may be off by a few decimetres.
+        self.relocalize = False
         # Match the strided scan view supplied by on_scan.
         self.fit(np.zeros((8, 2))[::4], self.pose)
 
@@ -206,9 +209,34 @@ class ScanLocalization:
                     return pose
         return None
 
+    def reset(self, pose):
+        """Restart tracking from an externally supplied pose (/initialpose)."""
+        self.pose = np.array(pose, dtype=float)
+        self.velocity[:] = 0.
+        self.stamp = None
+        self.last_recovery = -np.inf
+        self.relocalize = True
+
+    def relocalize_at(self, points, stamp):
+        pose = self.fit(points, self.pose)
+        if pose is not None and (np.linalg.norm(pose[:2] - self.pose[:2]) > 1.0
+                                 or abs(np.angle(np.exp(1j * (pose[2] - self.pose[2])))) > 0.5):
+            pose = None
+        if pose is None:
+            pose = self.recover(points, self.pose)
+        if pose is None:
+            return False
+        self.relocalize = False
+        self.velocity[:] = 0.
+        self.pose = pose
+        self.stamp = stamp
+        return True
+
     def update(self, points, stamp):
         if len(points) < 40:
             return False
+        if self.relocalize:
+            return self.relocalize_at(points, stamp)
         dt = 0 if self.stamp is None else stamp - self.stamp
         pose = self.fit(points, self.pose + self.velocity * np.clip(dt, 0, 0.08))
         if pose is None and 0.08 < dt < 0.20:
@@ -451,6 +479,10 @@ class Racer(Node):
         self.path_view = self.create_publisher(PathMessage, '/berlin/path', 1)
         scan_qos = QoSProfile(depth=1, reliability=ReliabilityPolicy.BEST_EFFORT)
         self.create_subscription(LaserScan, param('scan_topic'), self.on_scan, scan_qos)
+        # Restart after a collision: the operator moves the car with RViz
+        # 2D Pose Estimate, which the simulator and this node both receive.
+        self.create_subscription(PoseWithCovarianceStamped, '/initialpose', self.on_initialpose, 10)
+        self.ignore_scans_before = -np.inf
         self.create_timer(0.10, self.watchdog)
         self.obstacles = deque()
         self.scan_geometry = None
@@ -472,8 +504,30 @@ class Racer(Node):
         if monotonic() - self.last_command > 0.18:
             self.command(0., self.steer)
 
+    def on_initialpose(self, msg):
+        p = msg.pose.pose
+        q = p.orientation
+        yaw = np.arctan2(2. * (q.w * q.z + q.x * q.y), 1. - 2. * (q.y * q.y + q.z * q.z))
+        pose = (p.position.x, p.position.y, yaw)
+        self.localization.reset(pose)
+        if self.mppi is not None:
+            self.mppi.reset()
+        self.planner.previous = None
+        self.obstacles.clear()
+        self.steer = 0.
+        self.start = None          # hold still for 1 s after the first match, as at launch
+        # Scans already in flight were taken at the old position.
+        now = self.get_clock().now().nanoseconds * 1e-9
+        self.ignore_scans_before = now + 0.10
+        self.command(0., 0.)
+        self.get_logger().info(f'/initialpose: restart at x={pose[0]:.2f} y={pose[1]:.2f} '
+                               f'yaw={pose[2]:.2f}')
+
     def on_scan(self, scan):
         stamp = scan.header.stamp.sec + scan.header.stamp.nanosec * 1e-9
+        if stamp < self.ignore_scans_before:
+            self.command(0., 0.)
+            return
         if stamp - self.last_scan < 0.028:
             return
         scan_dt = stamp - self.last_scan
